@@ -1,0 +1,16 @@
+{
+  "appId": "com.maktabah.ahkamuttajwid",
+  "appName": "Maktabah Ahkamut Tajwid",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#06281f"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native"
+    },
+    "StatusBar": {
+      "style": "DARK"
+    }
+  }
+}

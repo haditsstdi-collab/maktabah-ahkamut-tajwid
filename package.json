@@ -1,0 +1,33 @@
+{
+  "name": "maktabah-ahkamut-tajwid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Maktabah Ahkamut Tajwid: aplikasi Android offline-first (Capacitor)",
+  "scripts": {
+    "fonts": "node scripts/fonts.mjs",
+    "serve": "node scripts/config.mjs && http-server www -p 8080 -c-1",
+    "sync": "node scripts/config.mjs && cap sync android",
+    "build:apk": "npm run sync && cd android && ./gradlew assembleDebug",
+    "assets": "capacitor-assets generate --android --iconBackgroundColor '#06281f' --iconBackgroundColorDark '#06281f' --splashBackgroundColor '#06281f' --splashBackgroundColorDark '#06281f'",
+    "config": "node scripts/config.mjs",
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/status-bar": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/scheherazade-new": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

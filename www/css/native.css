@@ -1,0 +1,46 @@
+/* [native] Penyesuaian untuk APK (Capacitor). Hanya menambah; desain asli di index.html tidak diubah. */
+
+/* 1) Safe-area: header & laci tidak tertutup poni/status bar, konten tidak tertutup bilah navigasi.
+      env() bernilai 0 di browser biasa, jadi tampilan desktop tetap sama. */
+header{padding-top:env(safe-area-inset-top)}
+.hd,.tabs{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+html{scroll-padding-top:calc(120px + env(safe-area-inset-top))}
+.toast{bottom:calc(18px + env(safe-area-inset-bottom))}
+dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)}
+@media (min-width:981px){aside{top:calc(120px + env(safe-area-inset-top));max-height:calc(100vh - 136px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+@media (max-width:980px){aside{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
+
+/* 2) Cadangan warna untuk WebView lama yang belum mendukung light-dark() (Chromium < 123).
+      Nilainya disalin persis dari :root di index.html. */
+@supports not (color:light-dark(#000,#fff)){
+ :root,:root[data-theme=light]{--bg:#f5f1e6;--paper:#fffdf7;--paper2:#faf6ea;--ink:#1d2622;--mute:#5d6a64;--line:#e3dcc8;
+  --green:#0b4a37;--gold:#a8741a;--gold-l:#f6ead0;--rose:#9f1d35;--rose-l:#fbe9ec;--amber-l:#fdf3dc}
+ @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1613;--paper:#13201c;--paper2:#172722;--ink:#e7efe9;--mute:#9db1a8;--line:#263a33;
+  --green:#5fd0a3;--gold:#e2b558;--gold-l:#2b2412;--rose:#f19aac;--rose-l:#2e161b;--amber-l:#2a2312}}
+ :root[data-theme=dark]{--bg:#0d1613;--paper:#13201c;--paper2:#172722;--ink:#e7efe9;--mute:#9db1a8;--line:#263a33;
+  --green:#5fd0a3;--gold:#e2b558;--gold-l:#2b2412;--rose:#f19aac;--rose-l:#2e161b;--amber-l:#2a2312}
+}
+
+/* 3) Layar sentuh (HP/tablet): area sentuh minimal 40px. Desktop dengan mouse tidak berubah. */
+@media (pointer:coarse){
+ .tb,.tab,.chip,.btn,.pickbar .btn,.pk-bab .btn,.pk-grid button{min-height:40px}
+ .tab{display:inline-flex;align-items:center}
+ .toc a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px}
+ .hit{min-height:44px}
+ .chips{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+}
+
+/* 4) Mind map: geser horizontal yang mulus di HP, tanpa ikut menggeser halaman. */
+.mm-wrap{overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin}
+.mm-wrap:not(.mm-fit) svg{max-width:none}
+
+/* 5) Layar kecil: header sticky lebih pendek. Tombol alat jadi satu baris yang bisa digeser,
+      dan tombol Bab + logo muat dalam satu baris di layar 360px. */
+@media (max-width:640px){
+ .tools{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
+ .tools::-webkit-scrollbar{display:none}
+ .tb{flex:none}
+ .tb.gold{order:-1} /* Kuis tetap terlihat di depan */
+}
+@media (max-width:400px){.hd{gap:8px}.logo{gap:8px}.logo b{font-size:15px}.seal{width:32px;height:32px}.tb{padding:7px 9px}}

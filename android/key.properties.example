@@ -1,0 +1,6 @@
+# Salin menjadi android/key.properties (sudah di .gitignore) untuk build rilis di komputer sendiri.
+# storeFile relatif terhadap folder android/app, atau pakai path absolut.
+storeFile=../../upload-keystore.jks
+storePassword=ISI_PASSWORD_KEYSTORE
+keyAlias=upload
+keyPassword=ISI_PASSWORD_KEY

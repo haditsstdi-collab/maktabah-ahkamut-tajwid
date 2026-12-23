@@ -1,0 +1,169 @@
+# CLAUDE.md: Maktabah Ahkamut Tajwid
+
+Aplikasi statis (tanpa bundler, tanpa framework) berisi syarah per bait dan mind map empat matan
+tajwid. Sedang dijadikan aplikasi Android **offline-first** dengan Capacitor, login dan sinkronisasi
+Supabase yang opsional, lalu dirilis sebagai `app-debug.apk` (uji) dan `app-release.aab`
+bertanda tangan (Google Play).
+
+## Aturan wajib (guardrails)
+
+1. **Jangan ubah isi materi di `www/data/*.js`.** Keempat matan dibundel lokal dan dimuat lewat
+   `<script src="data/...">`. Tidak boleh pindah ke CDN atau di-fetch dari internet.
+2. **Jangan rusak desain dan fitur yang ada:** SVG Mind Map (dan mode daftar), Tahqiq Lafzh,
+   Mufradat, Syarah, Nukilan Syamilah, Faidah Daurah Syaikh Abdul Hamid, Contoh Ayat, Waspada Lahn,
+   Pilih Bait, Lembar Belajar, Pustaka, Mode Meet, Kuis, A−/A+, tema terang/gelap, pencarian,
+   progres "bait dipahami", navigasi ←/→. Perubahan bersifat **menambah**, bukan menulis ulang.
+3. **Tipografi Arab dan RTL offline:** Scheherazade New, Amiri dan Inter dibundel di `www/fonts/`.
+   Jangan kembali ke Google Fonts.
+4. **Kredensial dan rahasia:** `SUPABASE_URL` dan `SUPABASE_ANON_KEY` hanya ada di `www/config.js`
+   (di-.gitignore), yang dibuat dari `www/config.example.js`. Jangan pernah menaruh `service_role`
+   key di aplikasi atau repo. Password keystore dan file `.jks`/`.keystore`/`key.properties`
+   tidak boleh di-commit; di CI dibaca dari GitHub Secrets.
+5. **Satu fase per giliran.** Jalankan validasi fase, laporkan, lalu berhenti dan tunggu konfirmasi
+   pemilik sebelum fase berikutnya.
+6. Aplikasi harus berfungsi penuh **tanpa login dan tanpa internet** memakai `localStorage`.
+   Error jaringan/Supabase tidak boleh tampil sebagai error atau memblokir UI.
+
+## Struktur
+
+```
+www/                        webDir Capacitor
+  index.html                CSS + markup + satu <script> aplikasi (dalam blok { })
+  data/*.js                 materi, TIDAK diubah (tuhfah 61, jazariyyah 109, mufid 193, salsabil 280 bait)
+  fonts/fonts.css, files/   woff2 lokal dari @fontsource (dibuat oleh scripts/fonts.mjs)
+  css/native.css            safe-area + cadangan warna untuk light-dark()
+  js/native.js              tombol Back, gaya status bar (aktif hanya di Capacitor)
+  config.example.js         (Fase 4) placeholder kredensial; salin ke config.js
+  js/sync.js                (Fase 4) Auth + sinkron offline-first
+  vendor/supabase.js        (Fase 4) supabase-js UMD lokal, bukan CDN
+android/                    proyek native hasil `npx cap add android` (di-commit)
+scripts/fonts.mjs           pembuat www/fonts/
+supabase/schema.sql         (Fase 4) tabel, RLS, fungsi hapus akun
+docs/hapus-akun.html        (Fase 4) halaman web hapus akun
+docs/privacy-policy.html    (Fase 6)
+.github/workflows/build-android.yml  (Fase 5)
+capacitor.config.json       appId com.maktabah.ahkamuttajwid (permanen di Play Store)
+```
+
+## Arsitektur aplikasi web
+
+- Urutan muat: `window.MAKTABAH={matan:[],add(m){...}}` → 4 file data (`MAKTABAH.add({...})`) →
+  script aplikasi → `js/native.js`. Tidak ada fetch/XHR untuk materi.
+- Objek matan: `id, short, ar, author, intro, refs[], babs[{from,to,title,ar,mindmap}], baits[], quiz[]`
+  (+ `dhNote`). Objek bait: `n, judul, s1, s2, terjemah, mufradat, syarah, nukilan, tahqiq,
+  contoh, lahn, mindmap, dhabth, syaikh`.
+- `ORDER` di `index.html` berisi label matan. Label Jazariyyah "107 bait" berbeda dari data (109);
+  jangan diubah tanpa izin pemilik.
+- Routing hash: `#beranda`, `#<matan>-<n>`. `route()` pada `hashchange`; `go(id,n)` mengubah hash.
+- Render: `render()` → `renderTabs()`, `renderSide()`, lalu `home()` atau `baitView()`. Teks dinamis
+  wajib lewat `esc()` / `rich()` / `paras()`.
+- Mind map: `mindmap(tree,narrow)` membuat SVG; lebar teks diukur dengan `<canvas>` memakai nama
+  font yang sama, jadi font lokal harus termuat (`document.fonts.ready` memicu render ulang).
+- Satu `<dialog id="dlg">` lewat `openDlg(title,html)` untuk Pustaka, Kuis, Pilih Bait, Lembar
+  Belajar. Laci bab = class `drawer` di `<body>`; Mode Meet = class `meet`.
+- Tema: CSS `light-dark()` + `color-scheme`, menghormati `<html data-theme="light|dark">`.
+  Belum ada tombol tema di UI (ditunda); saat ini mengikuti tema HP.
+- Kuis: `startQuiz()` → `quizRender()`; skor akhir di cabang `if(!q)` (`quiz.m`, `quiz.score`,
+  `quiz.items.length`). Hook sinkron dipasang di situ.
+
+### Kunci localStorage (helper `store.get/set`, nilai JSON)
+
+| Kunci | Isi | Sinkron |
+|---|---|---|
+| `mat_done_v2` | `{"<matan>-<n>": 1}` bait ditandai paham | `maktabah_progress` |
+| `mat_pick_<matan>` | array nomor bait pilihan, terurut | `maktabah_picks` |
+| `mat_scale`, `mat_outline`, `mat_last_<matan>`, `mat_picknav` | preferensi perangkat | tidak |
+
+Kunci dan formatnya tidak boleh diubah (progres lama harus tetap terbaca). Kunci baru memakai
+awalan `mat_sync_` (mis. `mat_sync_queue` untuk antrean perubahan offline).
+
+## Skema sinkronisasi Supabase (Fase 4)
+
+Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif dengan kebijakan
+`user_id = auth.uid()` untuk select/insert/update/delete.
+
+| Tabel | Kolom | Kunci | Aturan gabung |
+|---|---|---|---|
+| `maktabah_progress` | `user_id, matan_id text, bait_n int, updated_at` | PK `(user_id, matan_id, bait_n)` | baris ada = paham; batal paham = hapus baris |
+| `maktabah_picks` | `user_id, matan_id text, bait_numbers int[], updated_at` | PK `(user_id, matan_id)` | menang yang `updated_at` terbaru |
+| `maktabah_quiz_results` | `id, user_id, matan_id, score int, total_questions int, client_id uuid unique, created_at` | `id` | hanya tambah; `client_id` mencegah duplikat saat kirim ulang |
+
+- Offline-first: setiap perubahan tetap ditulis ke `localStorage` dulu, lalu masuk antrean
+  `mat_sync_queue`. Antrean dikirim saat `online` + sudah login; gagal = diam, coba lagi nanti.
+- Login pertama di perangkat: progres lokal dan server **digabung** (union), tidak ada yang hilang.
+- Hapus akun: fungsi `public.delete_my_account()` `security definer` yang menghapus
+  `auth.users where id = auth.uid()` (data ikut terhapus lewat cascade), atau Edge Function.
+  Dipanggil dari dialog Akun dengan konfirmasi ganda; setelahnya sesi dan antrean lokal dibersihkan.
+  Tersedia juga `docs/hapus-akun.html` untuk permintaan lewat web.
+- Supabase JS dibundel lokal di `www/vendor/` dan diakses sebagai global `supabase`.
+
+## Konvensi kode
+
+- Tanpa bundler: JavaScript vanilla. Kode baru di file terpisah dan dimuat setelah script aplikasi;
+  hook kecil di `index.html` ditandai komentar `[native]` atau `[sync]`.
+- Plugin Capacitor diakses lewat `window.Capacitor.Plugins` (tanpa import).
+- Ikuti gaya yang ada: `$()`, `esc()`, `store`, `toast()`, `openDlg()`.
+- RTL: teks Arab selalu memakai class `.ar` (font Scheherazade New → Amiri, `direction:rtl`,
+  `unicode-bidi:isolate`). Font baru ditambah lewat `scripts/fonts.mjs`, bukan CSS manual.
+- Tautan ke luar (`shamela.ws`, dll.) dibuka Capacitor di browser HP karena origin lain diteruskan
+  ke Intent `ACTION_VIEW` (`Bridge.launchIntent`).
+- Semua akses jaringan dalam try/catch dan dicek `navigator.onLine`.
+- Bahasa UI: Indonesia.
+
+## Android
+
+- Capacitor 9.2 (`@capacitor/core`, `cli`, `android`, `app`). Butuh Node.js ≥ 24.
+- `android/variables.gradle` bawaan Capacitor 9: `minSdkVersion 26`, `compileSdkVersion 37`,
+  `targetSdkVersion 37`. Target yang diminta pemilik: **targetSdk 36** (keputusan di Fase 2).
+- Edge-to-edge: `viewport-fit=cover` + `env(safe-area-inset-*)` di `css/native.css`. Plugin inti
+  `SystemBars` (bawaan Capacitor 9) meneruskan inset ke WebView ≥ 140, dan memberi padding native
+  untuk WebView lama.
+- Tombol Back (`js/native.js`): tutup dialog → tutup laci → ke Beranda → keluar aplikasi.
+- `android/gradlew` kehilangan bit eksekusi di folder proyek; CI harus `chmod +x android/gradlew`.
+- Build Gradle tidak bisa dijalankan di container ini (host Android SDK diblokir); validasi
+  build dilakukan di GitHub Actions.
+
+## Perintah
+
+```bash
+npm install              # dependensi
+npm run fonts            # salin woff2 dari @fontsource ke www/fonts/ dan tulis fonts.css
+npm run serve            # tes di browser: http://localhost:8080
+npm run config           # buat www/config.js (env SUPABASE_URL/SUPABASE_ANON_KEY, .env, atau placeholder)
+npm run vendor           # salin supabase-js UMD ke www/vendor/
+npm run assets           # buat ulang ikon & splash dari assets/
+npm run sync             # config + npx cap sync android
+npm run build:apk        # android/app/build/outputs/apk/debug/app-debug.apk
+cd android && ./gradlew bundleRelease   # app-release.aab bertanda tangan (butuh android/key.properties)
+```
+
+## Cara memeriksa perubahan
+
+- Jalankan `www/` lewat server lokal dengan jaringan diblokir: semua matan, mind map dan teks Arab
+  tampil; tidak ada request ke host luar (kecuali sinkron Supabase) dan tidak ada error console.
+- Coba semua fitur di aturan wajib no. 2, di lebar 360px dan desktop, tema terang dan gelap.
+- Pastikan progres lama (`mat_done_v2`, `mat_pick_*`) tetap terbaca.
+- `node --check` untuk setiap file JS baru; `npx cap sync android` tanpa error.
+
+## Status fase (rencana 6 fase, 23 Des 2026)
+
+1. Audit, CLAUDE.md, .gitignore: **selesai**.
+2. Fondasi Capacitor, font offline, edge-to-edge: **sebagian besar sudah ada** dari rencana lama.
+   Sisa: `@capacitor/status-bar`, targetSdk 36, konfirmasi appId, folder ikon, `cap sync`.
+3. Polish UI mobile, ikon dan splash: **selesai**. Sumber ikon/splash di `assets/` (SVG di `assets/source/`);
+   ganti PNG di `assets/` lalu jalankan `npm run assets` untuk membuat ulang `mipmap-*` dan splash.
+4. Login, sinkron Supabase, hapus akun: **selesai**. Jalankan `supabase/schema.sql` sekali di SQL Editor.
+   `www/js/sync.js` menangkap `localStorage.setItem` untuk `mat_done_v2`/`mat_pick_*` (tanpa mengubah
+   kode aplikasi); hook di `index.html`: tombol `#accBtn`, `MaktabahSync.quizDone()` di `quizRender()`,
+   event `maktabah:sync` (muat ulang `done` lalu `render()`), dan 3 tag script. Sebelum login hanya
+   hasil kuis yang diantrekan (maks. 50); progres digabung saat login pertama.
+   `npm run config` membuat `www/config.js` dari env/`.env`/`config.example.js`.
+   `docs/hapus-akun.html`: ganti `EMAIL_PENGEMBANG` sebelum dipublikasikan.
+5. Signing release dan GitHub Actions (.apk + .aab): **selesai** (belum dijalankan di GitHub).
+   `android/app/build.gradle`: versionCode 1, versionName "1.0.0", `signingConfigs.release` dari
+   `android/key.properties` atau env `ANDROID_KEYSTORE_PATH`/`KEYSTORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD`.
+   `.github/workflows/build-android.yml`: job `debug-apk` (push branch/manual) dan `release-aab`
+   (tag `v*` atau manual dengan input release), lolos actionlint. Panduan keytool: `docs/signing.md`.
+   Gradle tidak bisa divalidasi di container (Maven Central membalas 429); validasi di Actions.
+6. Paket rilis Play Store: **selesai**: `docs/privacy-policy.html`, `PLAY_STORE_CHECKLIST.md`, `README.md`.
+   Placeholder yang wajib diisi pemilik: `NAMA_PENGEMBANG`, `EMAIL_PENGEMBANG`, `TANGGAL_BERLAKU`.

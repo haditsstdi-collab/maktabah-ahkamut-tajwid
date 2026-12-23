@@ -1,0 +1,126 @@
+# Checklist rilis Google Play: Maktabah Ahkamut Tajwid
+
+Isi tanda `[ ]` saat selesai. Teks bertanda `GANTI_...` atau `EMAIL_PENGEMBANG` wajib Anda isi.
+
+## 0. Prasyarat
+
+- [ ] Akun Google Play Console (biaya pendaftaran sekali bayar) dan verifikasi identitas selesai.
+- [ ] `supabase/schema.sql` sudah dijalankan di SQL Editor Supabase.
+- [ ] GitHub Secrets sudah diisi (lihat `docs/signing.md`), dan workflow **Build Android** menghasilkan
+      `app-debug.apk` serta `app-release.aab` tanpa error.
+- [ ] `app-debug.apk` sudah dicoba di HP: offline (mode pesawat), daftar/masuk, sinkron, kuis, hapus akun.
+- [ ] `docs/privacy-policy.html` dan `docs/hapus-akun.html` sudah diisi (`NAMA_PENGEMBANG`,
+      `EMAIL_PENGEMBANG`, `TANGGAL_BERLAKU`) dan **bisa dibuka publik**, misalnya lewat GitHub Pages
+      (Settings → Pages → folder `/docs`; untuk repo privat butuh paket berbayar, atau taruh dua file
+      itu di repo publik terpisah).
+- [ ] Target API sudah memenuhi syarat: `targetSdkVersion 36` (wajib untuk aplikasi baru dan update
+      sejak 31 Agustus 2026). Aplikasi tidak memakai library native, jadi syarat 16 KB page size aman.
+
+## 1. Teks listing
+
+**Nama aplikasi** (maks. 30 karakter, 23 terpakai)
+
+> Maktabah Ahkamut Tajwid
+
+**Deskripsi singkat** (maks. 80 karakter, 78 terpakai)
+
+> Syarah per bait & mind map 4 matan tajwid: Tuhfah, Jazariyyah, Mufid, Salsabil
+
+**Deskripsi lengkap** (maks. 4.000 karakter)
+
+> Maktabah Ahkamut Tajwid menyajikan syarah per bait empat matan tajwid yang biasa dikaji di pesantren dan majelis Al-Qur'an, lengkap dengan peta pikiran (mind map) untuk setiap bait.
+>
+> MATAN YANG TERSEDIA
+> • Tuhfatul Athfal, Syaikh Sulaiman al-Jamzuri
+> • Al-Muqaddimah al-Jazariyyah, Imam Ibnul Jazari
+> • Al-Mufid fit Tajwid, Imam Syihabuddin ath-Thibi
+> • As-Salsabil asy-Syafi, Syaikh 'Utsman bin Sulaiman Murad
+>
+> DI SETIAP BAIT
+> • Teks bait berharakat lengkap dengan huruf Arab yang jelas
+> • Terjemah bahasa Indonesia dan mufradat (kosakata kunci)
+> • Syarah yang merujuk kitab-kitab syarah, beserta nukilan teks Arabnya dan tautan ke Maktabah Syamilah
+> • Tahqiq lafzh dan perbedaan naskah
+> • Tahqiq, faedah dan khilaf, serta faidah daurah
+> • Contoh ayat Al-Qur'an dan catatan "waspada lahn"
+> • Mind map per bait dan per bab, bisa juga ditampilkan sebagai daftar
+>
+> FITUR BELAJAR
+> • Kuis per matan dan per bab, dengan pembahasan tiap soal
+> • Pilih bait untuk dihafal dan cetak "lembar belajar"
+> • Tandai bait yang sudah dipahami dan pantau progres per matan
+> • Mode Meet untuk mengajar atau belajar bersama lewat layar
+> • Perbesar dan perkecil huruf Arab, tema terang dan gelap
+> • Pencarian bait, istilah, dan terjemah
+>
+> 100% OFFLINE
+> Semua materi tersimpan di dalam aplikasi. Tidak butuh internet, tidak ada iklan.
+>
+> AKUN OPSIONAL
+> Masuk dengan email bila ingin progres, bait pilihan dan skor kuis tersinkron antarperangkat. Akun dapat dihapus kapan saja dari dalam aplikasi.
+>
+> Riwayat Hafsh 'an 'Ashim, thariq asy-Syathibiyyah.
+
+**Kategori:** Pendidikan (Education). **Tag** yang disarankan: Pendidikan, Buku & Referensi.
+
+## 2. Aset grafis yang harus Anda siapkan
+
+| Aset | Ukuran / format | Catatan |
+|---|---|---|
+| Ikon aplikasi | 512 × 512 px, PNG 32-bit, maks. 1 MB | Bisa dari `assets/icon-only.png` (1024 px) yang diperkecil, atau ikon final Anda |
+| Feature graphic | 1024 × 500 px, JPG atau PNG 24-bit (tanpa transparansi) | Wajib; tampil di atas listing |
+| Screenshot HP | minimal 2 (disarankan 4 sampai 8), sisi pendek ≥ 320 px, sisi panjang ≤ 3840 px, rasio maks. 2:1 | Contoh: beranda, halaman bait + mind map, kuis, pilih bait |
+| Screenshot tablet 7" dan 10" | opsional | Disarankan karena aplikasi responsif |
+
+Ikon dan splash di dalam APK saat ini masih placeholder. Ganti PNG di `assets/` lalu jalankan `npm run assets`.
+
+## 3. Formulir di Play Console (App content)
+
+- [ ] **Privacy policy:** URL publik `docs/privacy-policy.html`.
+- [ ] **App access:** pilih *All functionality is available without special access*. Semua fitur
+      bisa dipakai tanpa login; login hanya untuk sinkronisasi. (Opsional: berikan akun uji agar
+      reviewer bisa mencoba sinkron.)
+- [ ] **Ads:** *No, my app does not contain ads*.
+- [ ] **Content rating:** isi kuesioner IARC; kategori Referensi/Pendidikan, tanpa kekerasan, tanpa
+      konten pengguna yang dibagikan, tanpa pembelian.
+- [ ] **Target audience:** tentukan rentang usia. Jika memilih di bawah 13 tahun, aplikasi masuk
+      kebijakan *Families* dengan syarat tambahan. Saran: 13+ kecuali memang ditujukan untuk anak.
+- [ ] **News app:** Tidak. **Government app:** Tidak. **Financial features:** Tidak. **Health:** Tidak.
+- [ ] **Account deletion:** *Yes*, aplikasi punya akun. Isi URL publik `docs/hapus-akun.html` dan
+      jelaskan bahwa penghapusan juga tersedia di aplikasi (Akun → Hapus akun…).
+
+### Data safety
+
+| Pertanyaan | Jawaban |
+|---|---|
+| Apakah aplikasi mengumpulkan atau membagikan data pengguna? | **Ya** (hanya jika pengguna membuat akun) |
+| Apakah semua data dienkripsi saat dikirim? | **Ya** (HTTPS ke Supabase) |
+| Apakah pengguna bisa meminta data dihapus? | **Ya** (di aplikasi dan lewat URL hapus akun) |
+
+Jenis data yang **dikumpulkan** (tidak ada yang **dibagikan** ke pihak ketiga; Supabase adalah
+penyedia layanan yang memproses data atas nama Anda, jadi tidak dihitung sebagai "dibagikan"):
+
+| Kategori → jenis | Dikumpulkan | Opsional? | Tujuan |
+|---|---|---|---|
+| Personal info → **Email address** | Ya | Opsional (akun tidak wajib) | Account management, App functionality |
+| App activity → **Other actions** (bait ditandai paham, bait pilihan, skor kuis) | Ya | Opsional | App functionality |
+
+Tidak dikumpulkan: lokasi, kontak, foto, file, identitas perangkat, info keuangan, kesehatan,
+pesan, riwayat browsing, data analitik, crash log. Data disimpan sementara? **Tidak**, disimpan
+sampai akun dihapus.
+
+## 4. Upload dan alur rilis
+
+1. **Buat aplikasi** di Play Console: nama, bahasa default Indonesia, *App*, *Free*.
+2. **Play App Signing:** biarkan Google mengelola *app signing key*. File `.aab` Anda ditandatangani
+   dengan *upload key* dari `docs/signing.md`.
+3. **Internal testing:** upload `app-release.aab` (artifact `app-release-aab` dari GitHub Actions),
+   tambahkan email Anda sendiri sebagai penguji, pasang dari tautan uji, cek semua fitur.
+4. **Closed testing:** untuk akun developer **pribadi** yang dibuat setelah 13 November 2023,
+   wajib minimal **12 penguji** yang terus ikut (opt-in) selama **14 hari berturut-turut** sebelum
+   bisa mengajukan akses produksi. Kumpulkan masukan nyata dan perbaiki bila perlu.
+5. **Ajukan production access** di Dashboard, jawab pertanyaan tentang pengujian dengan jujur.
+6. **Production:** buat rilis dari AAB yang sama atau yang lebih baru, isi catatan rilis, kirim untuk
+   ditinjau (biasanya beberapa hari).
+7. **Update berikutnya:** naikkan `versionCode` dan `versionName` di `android/app/build.gradle`,
+   push tag `vX.Y.Z`, lalu upload AAB baru.

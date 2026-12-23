@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Maktabah Ahkamut Tajwid</string>
+    <string name="title_activity_main">Maktabah Ahkamut Tajwid</string>
+    <string name="package_name">com.maktabah.ahkamuttajwid</string>
+    <string name="custom_url_scheme">com.maktabah.ahkamuttajwid</string>
+</resources>
