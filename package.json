@@ -10,6 +10,7 @@
     "build:apk": "npm run sync && cd android && ./gradlew assembleDebug",
     "assets": "capacitor-assets generate --android --iconBackgroundColor '#06281f' --iconBackgroundColorDark '#06281f' --splashBackgroundColor '#06281f' --splashBackgroundColorDark '#06281f'",
     "icons": "node scripts/icons.mjs",
+    "site": "node scripts/config.mjs && node scripts/site.mjs",
     "config": "node scripts/config.mjs",
     "vendor": "node scripts/vendor.mjs"
   },

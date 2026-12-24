@@ -1,6 +1,6 @@
 # Checklist rilis Google Play: Maktabah Ahkamut Tajwid
 
-Isi tanda `[ ]` saat selesai. Teks bertanda `GANTI_...` atau `EMAIL_PENGEMBANG` wajib Anda isi.
+Isi tanda `[ ]` saat selesai. Teks bertanda `GANTI_...` wajib Anda isi.
 
 ## 0. Prasyarat
 
@@ -9,10 +9,9 @@ Isi tanda `[ ]` saat selesai. Teks bertanda `GANTI_...` atau `EMAIL_PENGEMBANG` 
 - [ ] GitHub Secrets sudah diisi (lihat `docs/signing.md`), dan workflow **Build Android** menghasilkan
       `app-debug.apk` serta `app-release.aab` tanpa error.
 - [ ] `app-debug.apk` sudah dicoba di HP: offline (mode pesawat), daftar/masuk, sinkron, kuis, hapus akun.
-- [ ] `docs/privacy-policy.html` dan `docs/hapus-akun.html` sudah diisi (`NAMA_PENGEMBANG`,
-      `EMAIL_PENGEMBANG`, `TANGGAL_BERLAKU`) dan **bisa dibuka publik**, misalnya lewat GitHub Pages
-      (Settings → Pages → folder `/docs`; untuk repo privat butuh paket berbayar, atau taruh dua file
-      itu di repo publik terpisah).
+- [ ] Kebijakan privasi dan halaman hapus akun (nama, email dan tanggal sudah diisi) **bisa dibuka publik** di
+      `https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/privacy-policy.html` dan
+      `https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/hapus-akun.html` (README bagian 7).
 - [ ] Target API sudah memenuhi syarat: `targetSdkVersion 36` (wajib untuk aplikasi baru dan update
       sejak 31 Agustus 2026). Aplikasi tidak memakai library native, jadi syarat 16 KB page size aman.
 

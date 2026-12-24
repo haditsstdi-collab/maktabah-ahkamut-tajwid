@@ -1,6 +1,7 @@
 /* [pwa] Service Worker: aplikasi web tetap terbuka penuh tanpa internet.
-   Setiap kali isi www/ berubah (materi, tampilan, font), NAIKKAN VERSION di bawah.
-   HP pengguna lalu mengunduh ulang semua berkas dan membuang cache versi lama.
+   Jika VERSION berubah, HP pengguna mengunduh ulang semua berkas dan membuang cache versi lama.
+   Di GitHub Pages VERSION diisi otomatis oleh scripts/site.mjs setiap isi www/ berubah.
+   Naikkan manual hanya jika www/ diterbitkan dengan cara lain.
    Tidak dipakai di APK: js/pwa.js hanya mendaftarkannya di web HTTPS. */
 const VERSION = '2026.12.24-1';
 

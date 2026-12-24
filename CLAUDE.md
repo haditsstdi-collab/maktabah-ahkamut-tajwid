@@ -42,10 +42,12 @@ www/                        webDir Capacitor
   vendor/supabase.js        (Fase 4) supabase-js UMD lokal, bukan CDN
 android/                    proyek native hasil `npx cap add android` (di-commit)
 scripts/fonts.mjs           pembuat www/fonts/
+scripts/site.mjs            menyusun _site/ (www/ + docs/*.html) dan mengisi VERSION sw.js
 supabase/schema.sql         (Fase 4) tabel, RLS, fungsi hapus akun
 docs/hapus-akun.html        (Fase 4) halaman web hapus akun
 docs/privacy-policy.html    (Fase 6)
 .github/workflows/build-android.yml  (Fase 5)
+.github/workflows/deploy-web.yml     terbit ke GitHub Pages setiap push ke main
 capacitor.config.json       appId com.maktabah.ahkamuttajwid (permanen di Play Store)
 ```
 
@@ -137,6 +139,7 @@ npm run config           # buat www/config.js (env SUPABASE_URL/SUPABASE_ANON_KE
 npm run vendor           # salin supabase-js UMD ke www/vendor/
 npm run assets           # buat ulang ikon & splash dari assets/
 npm run icons            # buat ulang www/icons/ dari assets/icon-only.png
+npm run site             # susun _site/ persis seperti yang diterbitkan ke GitHub Pages
 npm run sync             # config + npx cap sync android
 npm run build:apk        # android/app/build/outputs/apk/debug/app-debug.apk
 cd android && ./gradlew bundleRelease   # app-release.aab bertanda tangan (butuh android/key.properties)
@@ -163,7 +166,6 @@ cd android && ./gradlew bundleRelease   # app-release.aab bertanda tangan (butuh
    event `maktabah:sync` (muat ulang `done` lalu `render()`), dan 3 tag script. Sebelum login hanya
    hasil kuis yang diantrekan (maks. 50); progres digabung saat login pertama.
    `npm run config` membuat `www/config.js` dari env/`.env`/`config.example.js`.
-   `docs/hapus-akun.html`: ganti `EMAIL_PENGEMBANG` sebelum dipublikasikan.
 5. Signing release dan GitHub Actions (.apk + .aab): **selesai** (belum dijalankan di GitHub).
    `android/app/build.gradle`: versionCode 1, versionName "1.0.0", `signingConfigs.release` dari
    `android/key.properties` atau env `ANDROID_KEYSTORE_PATH`/`KEYSTORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD`.
@@ -171,7 +173,7 @@ cd android && ./gradlew bundleRelease   # app-release.aab bertanda tangan (butuh
    (tag `v*` atau manual dengan input release), lolos actionlint. Panduan keytool: `docs/signing.md`.
    Gradle tidak bisa divalidasi di container (Maven Central membalas 429); validasi di Actions.
 6. Paket rilis Play Store: **selesai**: `docs/privacy-policy.html`, `PLAY_STORE_CHECKLIST.md`, `README.md`.
-   Placeholder yang wajib diisi pemilik: `NAMA_PENGEMBANG`, `EMAIL_PENGEMBANG`, `TANGGAL_BERLAKU`.
+   Nama dan email pengembang di `docs/*.html` sudah diisi (24 Des 2026).
 
 ## Rencana PWA iPhone (3 fase, 24 Des 2026)
 
@@ -179,8 +181,9 @@ Satu fase per giliran; tunggu konfirmasi pemilik sebelum fase berikutnya.
 
 1. Manifest, ikon iPhone, meta tag iOS: **selesai**. Jika `assets/icon-only.png` diganti, jalankan
    `npm run icons` selain `npm run assets`.
-2. Service Worker offline-first dan perbaikan UI kecil: **selesai**. Setiap kali isi `www/` berubah, naikkan
-   `VERSION` di `www/sw.js`; tanpa itu pengguna web tetap melihat versi lama. Berkas baru di `www/` harus
+2. Service Worker offline-first dan perbaikan UI kecil: **selesai**. Pengguna web
+   menerima versi baru hanya jika `VERSION` di `sw.js` berubah; `scripts/site.mjs` mengisinya otomatis. Berkas baru di `www/` harus
    ditambahkan ke `FILES`. Satu berkas `FILES` yang 404 membatalkan pembaruan (versi lama tetap dipakai).
    Versi baru tampil pada pembukaan kedua. Di layar <= 640px `.tools` memakai `display:contents`.
-3. Deploy web gratis dan dokumentasi: belum. GitHub Pages butuh repo publik di paket GitHub Free.
+3. Deploy web dan dokumentasi: **selesai**. Repo publik (keputusan pemilik), karena GitHub Pages di paket Free
+   butuh repo publik. Situs: https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/. Panduan: `README.md` bagian 7-9.
