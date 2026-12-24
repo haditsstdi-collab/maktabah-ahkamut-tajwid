@@ -163,6 +163,7 @@
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" id="acSync" ' + (busy || !online() ? 'disabled' : '') + '>Sinkron sekarang</button><button class="btn" id="acOut">Keluar</button></div>' +
         '<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><p class="muted" style="margin:0 0 8px">Ingin berhenti memakai akun? Semua data akun di server bisa dihapus.</p><button class="btn" id="acDel" style="border-color:var(--rose);color:var(--rose)">Hapus akun…</button>';
     }
+    if (mode !== 'del' && window.MaktabahPWA) h += window.MaktabahPWA.hint(); // [pwa]
     B.innerHTML = h; bind(B);
   }
 
@@ -213,6 +214,7 @@
   function label() { if (btn) btn.textContent = user ? 'Akun ✓' : 'Akun'; }
 
   window.MaktabahSync = {
+    configured: configured,
     quizDone: function (m, score, total) {
       if (MATAN.indexOf(m) < 0 || !(total > 0)) return;
       enqueue({ t: 'quiz', m: m, score: score, total: total, cid: uuid(), at: new Date().toISOString() });

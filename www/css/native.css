@@ -25,7 +25,7 @@ dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-b
 /* 3) Layar sentuh (HP/tablet): area sentuh minimal 40px. Desktop dengan mouse tidak berubah. */
 @media (pointer:coarse){
  .tb,.tab,.chip,.btn,.pickbar .btn,.pk-bab .btn,.pk-grid button{min-height:40px}
- .tab{display:inline-flex;align-items:center}
+ .tab{display:inline-flex;align-items:center;gap:6px} /* gap: inline-flex membuang spasi antara nama matan dan jumlah bait */
  .toc a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px}
  .hit{min-height:44px}
  .chips{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
@@ -35,12 +35,23 @@ dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-b
 .mm-wrap{overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin}
 .mm-wrap:not(.mm-fit) svg{max-width:none}
 
-/* 5) Layar kecil: header sticky lebih pendek. Tombol alat jadi satu baris yang bisa digeser,
-      dan tombol Bab + logo muat dalam satu baris di layar 360px. */
+/* 5) Layar kecil: semua tombol alat terlihat tanpa digeser dan header tetap dua baris.
+      Baris 1: Bab, logo, A−, A+. Baris 2: tombol lainnya. */
 @media (max-width:640px){
- .tools{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
- .tools::-webkit-scrollbar{display:none}
- .tb{flex:none}
- .tb.gold{order:-1} /* Kuis tetap terlihat di depan */
+ .hd{gap:4px 6px}
+ .tools{display:contents}
+ .logo{flex:1 1 120px;gap:8px}
+ .logo b{font-size:15px;line-height:1.2}
+ .seal{width:32px;height:32px}
+ .tools .tb{flex:1 1 auto;order:3;padding:7px 5px;white-space:nowrap}
+ .drawer-btn{flex:none;order:0;padding:7px 9px}
+ .tools #fDec,.tools #fInc{flex:none;order:1;min-width:40px}
+ .hd::after{content:"";order:2;flex:0 0 100%} /* pemisah baris */
 }
-@media (max-width:400px){.hd{gap:8px}.logo{gap:8px}.logo b{font-size:15px}.seal{width:32px;height:32px}.tb{padding:7px 9px}}
+
+/* 6) Petunjuk pasang di layar utama iPhone (js/pwa.js) */
+.pwa-hint{background:var(--paper)}
+.pwa-hint summary{cursor:pointer;min-height:28px}
+.pwa-hint ol{margin:8px 0;padding-left:22px}
+.pwa-hint p{margin:0}
+.db .pwa-hint{margin:14px 0 0;background:var(--paper2)}

@@ -32,6 +32,8 @@ www/                        webDir Capacitor
   data/*.js                 materi, TIDAK diubah (tuhfah 61, jazariyyah 109, mufid 193, salsabil 280 bait)
   fonts/fonts.css, files/   woff2 lokal dari @fontsource (dibuat oleh scripts/fonts.mjs)
   manifest.webmanifest      PWA (path relatif, agar jalan di subfolder GitHub Pages)
+  sw.js                     Service Worker: precache semua berkas www/, cache-first, konstanta VERSION
+  js/pwa.js                 daftar sw.js (hanya web HTTPS, bukan APK) + petunjuk pasang di iPhone
   icons/                    ikon iPhone/PWA tanpa transparansi (dibuat oleh scripts/icons.mjs)
   css/native.css            safe-area + cadangan warna untuk light-dark()
   js/native.js              tombol Back, gaya status bar (aktif hanya di Capacitor)
@@ -50,7 +52,7 @@ capacitor.config.json       appId com.maktabah.ahkamuttajwid (permanen di Play S
 ## Arsitektur aplikasi web
 
 - Urutan muat: `window.MAKTABAH={matan:[],add(m){...}}` → 4 file data (`MAKTABAH.add({...})`) →
-  script aplikasi → `js/native.js`. Tidak ada fetch/XHR untuk materi.
+  `js/pwa.js` → script aplikasi → `js/native.js`. Tidak ada fetch/XHR untuk materi.
 - Objek matan: `id, short, ar, author, intro, refs[], babs[{from,to,title,ar,mindmap}], baits[], quiz[]`
   (+ `dhNote`). Objek bait: `n, judul, s1, s2, terjemah, mufradat, syarah, nukilan, tahqiq,
   contoh, lahn, mindmap, dhabth, syaikh`.
@@ -177,5 +179,8 @@ Satu fase per giliran; tunggu konfirmasi pemilik sebelum fase berikutnya.
 
 1. Manifest, ikon iPhone, meta tag iOS: **selesai**. Jika `assets/icon-only.png` diganti, jalankan
    `npm run icons` selain `npm run assets`.
-2. Service Worker offline-first (hanya di web, tidak di WebView Capacitor) dan perbaikan UI kecil: belum.
+2. Service Worker offline-first dan perbaikan UI kecil: **selesai**. Setiap kali isi `www/` berubah, naikkan
+   `VERSION` di `www/sw.js`; tanpa itu pengguna web tetap melihat versi lama. Berkas baru di `www/` harus
+   ditambahkan ke `FILES`. Satu berkas `FILES` yang 404 membatalkan pembaruan (versi lama tetap dipakai).
+   Versi baru tampil pada pembukaan kedua. Di layar <= 640px `.tools` memakai `display:contents`.
 3. Deploy web gratis dan dokumentasi: belum. GitHub Pages butuh repo publik di paket GitHub Free.

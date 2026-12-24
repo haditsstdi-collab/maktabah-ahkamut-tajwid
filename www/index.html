@@ -225,6 +225,8 @@ dialog::backdrop{background:rgba(6,40,31,.55)}
 <script src="data/jazariyyah.js"></script>
 <script src="data/mufid.js"></script>
 <script src="data/salsabil.js"></script>
+<!-- [pwa] Service Worker (hanya web HTTPS, tidak di APK) & petunjuk pasang di iPhone -->
+<script src="js/pwa.js"></script>
 <script>
 {
 const ORDER=[
@@ -301,6 +303,7 @@ function home(){const tot=ORDER.reduce((a,o)=>a+(DATA[o.id]?DATA[o.id].baits.len
  <p>Setiap bait disajikan dengan teks berharakat, terjemah, mufradat, syarah yang merujuk kitab-kitab syarah, nukilan Arab beserta tautan sumbernya di Maktabah Syamilah, tahqiq, contoh ayat, catatan lahn, dan peta pikiran.</p>
  <div class="stats"><div><b>${tot}</b>bait tersyarah</div><div><b>${ORDER.reduce((a,o)=>a+o.bait,0)}</b>total bait 4 matan</div><div><b>${ORDER.filter(o=>DATA[o.id]).length}/4</b>matan tersedia</div></div></div>
  <div class="mm-wrap mm-fit" style="max-height:none;background:var(--paper)">${mindmap({t:'Empat Matan Tajwid',c:ORDER.map(o=>({t:o.short,c:[{t:o.ar},{t:o.bait+' bait'}]}))},false)}</div></div>
+ ${MaktabahPWA.hint()/* [pwa] */}
  <div class="mats">${ORDER.map(o=>{const m=DATA[o.id];return `<button class="mat ${m?'':'soon'}" data-m="${o.id}"><span class="ar">${o.ar}</span><b>${o.short}</b><span class="meta">${esc(o.author)} · ${o.bait} bait</span>
  ${m?`<span class="prog"><span class="bar"><i style="width:${100*totalDone(o.id)/m.baits.length}%"></i></span>${totalDone(o.id)}/${m.baits.length}</span>`:'<span class="pill">Segera hadir</span>'}</button>`}).join('')}</div>`;
  $('#view').querySelectorAll('.mat').forEach(b=>b.onclick=()=>{const id=b.dataset.m;if(DATA[id])go(id,store.get('mat_last_'+id,1));else toast('Syarah matan ini sedang disusun.')})}
