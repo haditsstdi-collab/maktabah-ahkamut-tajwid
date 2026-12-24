@@ -1,0 +1,60 @@
+name: Deploy Web
+
+# Menerbitkan www/ + halaman docs/*.html ke GitHub Pages.
+# Sekali saja di awal: Settings > Pages > Source: "GitHub Actions" (lihat README bagian 7).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: GitHub Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cek GitHub Pages sudah aktif
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then
+            echo "aktif=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Situs belum diterbitkan. Buka $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/settings/pages, pilih Source: GitHub Actions, lalu jalankan ulang workflow ini."
+          fi
+
+      - name: Buat www/config.js (Supabase opsional)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
+        run: node scripts/config.mjs
+
+      - name: Susun situs
+        run: node scripts/site.mjs
+
+      - uses: actions/configure-pages@v6
+        if: steps.pages.outputs.aktif
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.aktif
+        with:
+          path: _site
+
+      - uses: actions/deploy-pages@v5
+        if: steps.pages.outputs.aktif
+        id: deployment

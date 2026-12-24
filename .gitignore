@@ -15,6 +15,7 @@ android/key.properties
 google-services.json
 
 # Hasil build
+_site/
 *.apk
 *.aab
 build/
