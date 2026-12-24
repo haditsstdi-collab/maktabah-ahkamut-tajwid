@@ -31,6 +31,8 @@ www/                        webDir Capacitor
   index.html                CSS + markup + satu <script> aplikasi (dalam blok { })
   data/*.js                 materi, TIDAK diubah (tuhfah 61, jazariyyah 109, mufid 193, salsabil 280 bait)
   fonts/fonts.css, files/   woff2 lokal dari @fontsource (dibuat oleh scripts/fonts.mjs)
+  manifest.webmanifest      PWA (path relatif, agar jalan di subfolder GitHub Pages)
+  icons/                    ikon iPhone/PWA tanpa transparansi (dibuat oleh scripts/icons.mjs)
   css/native.css            safe-area + cadangan warna untuk light-dark()
   js/native.js              tombol Back, gaya status bar (aktif hanya di Capacitor)
   config.example.js         (Fase 4) placeholder kredensial; salin ke config.js
@@ -100,7 +102,7 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
 ## Konvensi kode
 
 - Tanpa bundler: JavaScript vanilla. Kode baru di file terpisah dan dimuat setelah script aplikasi;
-  hook kecil di `index.html` ditandai komentar `[native]` atau `[sync]`.
+  hook kecil di `index.html` ditandai komentar `[native]`, `[sync]` atau `[pwa]`.
 - Plugin Capacitor diakses lewat `window.Capacitor.Plugins` (tanpa import).
 - Ikuti gaya yang ada: `$()`, `esc()`, `store`, `toast()`, `openDlg()`.
 - RTL: teks Arab selalu memakai class `.ar` (font Scheherazade New → Amiri, `direction:rtl`,
@@ -132,6 +134,7 @@ npm run serve            # tes di browser: http://localhost:8080
 npm run config           # buat www/config.js (env SUPABASE_URL/SUPABASE_ANON_KEY, .env, atau placeholder)
 npm run vendor           # salin supabase-js UMD ke www/vendor/
 npm run assets           # buat ulang ikon & splash dari assets/
+npm run icons            # buat ulang www/icons/ dari assets/icon-only.png
 npm run sync             # config + npx cap sync android
 npm run build:apk        # android/app/build/outputs/apk/debug/app-debug.apk
 cd android && ./gradlew bundleRelease   # app-release.aab bertanda tangan (butuh android/key.properties)
@@ -167,3 +170,12 @@ cd android && ./gradlew bundleRelease   # app-release.aab bertanda tangan (butuh
    Gradle tidak bisa divalidasi di container (Maven Central membalas 429); validasi di Actions.
 6. Paket rilis Play Store: **selesai**: `docs/privacy-policy.html`, `PLAY_STORE_CHECKLIST.md`, `README.md`.
    Placeholder yang wajib diisi pemilik: `NAMA_PENGEMBANG`, `EMAIL_PENGEMBANG`, `TANGGAL_BERLAKU`.
+
+## Rencana PWA iPhone (3 fase, 24 Des 2026)
+
+Satu fase per giliran; tunggu konfirmasi pemilik sebelum fase berikutnya.
+
+1. Manifest, ikon iPhone, meta tag iOS: **selesai**. Jika `assets/icon-only.png` diganti, jalankan
+   `npm run icons` selain `npm run assets`.
+2. Service Worker offline-first (hanya di web, tidak di WebView Capacitor) dan perbaikan UI kecil: belum.
+3. Deploy web gratis dan dokumentasi: belum. GitHub Pages butuh repo publik di paket GitHub Free.
