@@ -27,10 +27,20 @@ const pid = () => { try { return adb('shell', 'pidof', ID).trim(); } catch { ret
 let ws, no = 0; const janji = new Map();
 async function sambung() {
   if (ws) ws.close();
-  const p = await tunggu(pid, 60000);
-  adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${p}`);
-  const hal = await tunggu(async () => (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find(t => t.type === 'page' && /localhost/.test(t.url)), 60000);
-  if (!hal) throw new Error('WebView tidak menjawab');
+  // Nomor proses dibaca ulang tiap percobaan: Android kadang memulai ulang aplikasi tepat setelah emulator menyala.
+  let p = '';
+  const hal = await tunggu(async () => {
+    const kini = pid();
+    if (!kini) { buka(); return null; }
+    if (kini !== p) { if (p) console.log(`proses berganti ${p} -> ${kini}`); p = kini; adb('forward', `tcp:${PORT}`, `localabstract:webview_devtools_remote_${p}`); }
+    return (await (await fetch(`http://127.0.0.1:${PORT}/json`, { signal: AbortSignal.timeout(5000) })).json()).find(t => t.type === 'page' && /localhost/.test(t.url));
+  }, 180000);
+  if (!hal) {
+    foto('gagal-sambung');
+    writeFileSync('uji-emulator/gagal-logcat.txt', adb('logcat', '-d', '-t', '3000'));
+    console.log(`proses: ${pid() || 'tidak ada'}\n` + adb('shell', 'grep -a devtools_remote /proc/net/unix || true'));
+    throw new Error('WebView tidak menjawab');
+  }
   ws = new WebSocket(hal.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]*/, `ws://127.0.0.1:${PORT}`));
   await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
   ws.onmessage = e => { const m = JSON.parse(e.data); if (janji.has(m.id)) { janji.get(m.id)(m); janji.delete(m.id); } };
