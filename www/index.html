@@ -76,6 +76,10 @@ aside{position:sticky;top:120px;max-height:calc(100vh - 136px);display:flex;flex
 .chip[aria-current=true]{background:var(--green);color:var(--paper);border-color:var(--green)}
 .hit{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:10px;font-size:13px}
 .hit:hover{background:var(--paper2)}.hit .ar{font-size:17px;display:block;text-align:right}
+.hit .sn{display:block;color:var(--mute);font-size:12.5px;line-height:1.5;font-family:Inter,'Scheherazade New',Amiri,sans-serif;overflow-wrap:anywhere}
+.hit mark{background:var(--gold-l);color:inherit;box-shadow:inset 0 -2px 0 var(--gold)}
+.q-row{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--mute)}.q-row:not(.on){margin-top:-8px}.q-row .btn{min-height:32px;padding:3px 10px;font-size:12.5px}
+.near{margin-top:6px;border-top:1px solid var(--line)}.near summary{cursor:pointer;padding:10px;font-size:13px;font-weight:650;min-height:44px}.near p{margin:0 10px 6px}
 .drawer-btn{display:none}
 
 /* content */
@@ -157,6 +161,10 @@ dialog::backdrop{background:rgba(6,40,31,.55)}
 .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper2);border-radius:12px;padding:11px 14px;margin-bottom:8px;font-size:14.5px}
 .opt.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--paper))}
 .opt.no{border-color:var(--rose);background:var(--rose-l)}
+#qzBar .pickbar{margin:0 0 12px}
+.qz .ar{font-size:1.3em;line-height:1.7}
+.opt{min-height:44px}.opt[disabled]{color:inherit;cursor:default}
+.qplan{display:grid;gap:10px}.qplan p{margin:0}.qplan .btn{min-height:44px;text-align:left;overflow-wrap:anywhere}.qplan .btn small{display:block;font-weight:500;opacity:.8}.qplan details .btn{width:100%;margin-top:8px}.qplan summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:13.5px;font-weight:600}
 .ref{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .ref .ar{font-size:19px;text-align:right;line-height:1.7;color:var(--green)}
 .ref small{color:var(--mute)}
@@ -207,18 +215,19 @@ dialog::backdrop{background:rgba(6,40,31,.55)}
 </header>
 
 <main>
- <aside id="side" aria-label="Daftar bab dan bait">
+ <aside id="side" tabindex="-1" aria-label="Daftar bab dan bait">
   <div class="side-h">
-   <input id="q" type="search" placeholder="Cari bait, istilah, atau terjemah…" autocomplete="off">
+   <input id="q" type="search" aria-label="Cari di matan ini: nomor bait, kata Arab, atau arti" placeholder="Nomor, Arab tanpa harakat, arti…" autocomplete="off">
    <div class="prog"><span id="progT">0/0 bait dipahami</span><span class="bar"><i id="progB" style="width:0"></i></span></div>
+   <div class="q-row" id="qRow"><span id="qInfo" role="status"></span><button class="btn" id="qClr" hidden>Hapus pencarian</button></div>
   </div>
   <div class="side-b" id="sideList"></div>
  </aside>
  <section id="view" class="sheet" aria-live="polite"></section>
 </main>
 
-<dialog id="dlg"><div class="dh"><h3 id="dlgT"></h3><button class="tb" id="dlgX" aria-label="Tutup">✕</button></div><div class="db" id="dlgB"></div></dialog>
-<div class="toast" id="toast"></div>
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dh"><h3 id="dlgT"></h3><button class="tb" id="dlgX" aria-label="Tutup">✕</button></div><div class="db" id="dlgB"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
 
 <script>window.MAKTABAH={matan:[],add(m){this.matan.push(m)}};</script>
 <script src="data/tuhfah.js"></script>
@@ -239,7 +248,7 @@ const DATA={};for(const m of MAKTABAH.matan)DATA[m.id]=m;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // rich text: **tebal**, paragraf dipisah baris kosong, [ar]...[/ar] teks Arab inline
-const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*\s][^*]*?)\*/g,'<i>$1</i>').replace(/\[ar\](.+?)\[\/ar\]/g,'<span class="ar" style="font-size:1.25em">$1</span>');
+const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*\s][^*]*?)\*/g,'<i>$1</i>').replace(/\[ar\](.+?)\[\/ar\]/g,'<span class="ar" lang="ar" dir="rtl" style="font-size:1.25em">$1</span>');
 const paras=s=>String(s||'').split(/\n\s*\n/).map(p=>`<p>${rich(p).replace(/\n/g,'<br>')}</p>`).join('');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let done=store.get('mat_done_v2',{});let scale=store.get('mat_scale',1);
@@ -283,13 +292,52 @@ function totalDone(id){return Object.keys(done).filter(k=>k.startsWith(id+'-')).
 function renderTabs(){$('#tabs').innerHTML=`<button class="tab" data-m="beranda" aria-current="${!st.matan}">Beranda</button>`+ORDER.map(o=>{const ok=!!DATA[o.id];return `<button class="tab" data-m="${o.id}" aria-current="${st.matan===o.id}">${o.short} <small>${ok?o.bait+(o.extra?'+'+o.extra:'')+' bait':'segera'}</small></button>`}).join('');
  $('#tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{const m=b.dataset.m;location.hash=m==='beranda'?'beranda':m+'-'+(store.get('mat_last_'+m,1))})}
 function babOf(m,n){return m.babs.find(b=>n>=b.from&&n<=b.to)}
+/* ---------- PENCARIAN ---------- */
+// Hanya kunci pencarian yang dinormalkan: harakat, tatwil, tanda waqaf, dan bentuk angka diabaikan. Teks matan tidak diubah.
+const HARAKAT=/[\u0610-\u061a\u0640\u064b-\u0653\u0656-\u065f\u0670\u06d6-\u06ed\u200b-\u200f\u2066-\u2069]/;
+function keyOf(t){const src=String(t??'').replace(/\[\/?ar\]|\*/g,'').normalize('NFC'),map=[];let key='';
+ for(let i=0;i<src.length;i++){let c=src[i];
+  if(c>'\u007f'){if(HARAKAT.test(c))continue;
+   if(/[\u00a0«»﴿﴾“”]/.test(c))c=' ';else if(/[’‘ʼʻ´ʿʾ]/.test(c))c="'";
+   else if(/[٠-٩]/.test(c))c=String(c.charCodeAt(0)-0x660);else if(/[۰-۹]/.test(c))c=String(c.charCodeAt(0)-0x6f0);
+   else if(/[\u00c0-\u024f\u1e00-\u1eff]/.test(c))c=c.normalize('NFD')[0]}
+  else if(c==='`')c="'";else if(c<' ')c=' ';
+  if(c===' '&&(!key||key.endsWith(' ')))continue;
+  key+=c.toLowerCase();map.push(i)}
+ return{src,key,map}}
+// Penyamaan hamzah hanya untuk "hasil mirip", karena أن dan إن tidak sama. Panjang teks tetap agar map masih cocok.
+const samaHamzah=k=>k.replace(/[أإآٱ]/g,'ا').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const IDX={};
+function indexOf(m){return IDX[m.id]||(IDX[m.id]=m.baits.map(b=>({b,f:[['Bait',b.s1+' ✦ '+b.s2],['Judul',b.judul],['Terjemah',b.terjemah],['Mufradat',(b.mufradat||[]).map(x=>x.filter(Boolean).join(' · ')).join(' · ')],['Syarah',b.syarah]].map(([l,t])=>({l,...keyOf(t)}))})))}
+function search(m,raw){const q=keyOf(raw).key.trim(),num=q.match(/^(?:bait )?(\d+)$/);
+ if(num){const b=m.baits.find(x=>x.n===+num[1]);return{q,num:+num[1],hits:b?[{b}]:[],near:[]}}
+ if(!q)return{q,hits:[],near:[]};
+ // Frasa utuh didahulukan, lalu bait yang memuat semua katanya walau terpisah.
+ const cari=(ix,fn)=>{const p=fn(q),w=p.split(' ');const at=x=>{for(const f of ix.f){const i=fn(f.key).indexOf(x);if(i>=0)return{b:ix.b,f,i,len:x.length}}};
+  const h=at(p);if(h)return{...h,r:0};if(w.length>1&&w.every(at))return{...at(w[0]),r:1}};
+ const hits=[],near=[],ar=/[\u0621-\u064a]/.test(q);
+ for(const ix of indexOf(m)){let h=cari(ix,x=>x);if(h)hits.push(h);else if(ar&&(h=cari(ix,samaHamzah)))near.push(h)}
+ const urut=(a,b)=>a.r-b.r||a.b.n-b.b.n;return{q,hits:hits.sort(urut),near:near.sort(urut)}}
+function snippet(h){const{src,map}=h.f;let a=map[h.i],z=map[h.i+h.len-1]+1;while(z<src.length&&HARAKAT.test(src[z]))z++;
+ let from=0,to=src.length;if(h.f.l!=='Bait'){from=Math.max(0,a-45);if(from){const sp=src.indexOf(' ',from);if(sp>=0&&sp<a)from=sp+1}to=Math.min(to,z+60);if(to<src.length){const sp=src.lastIndexOf(' ',to);if(sp>z)to=sp}}
+ return(from?'… ':'')+esc(src.slice(from,a))+'<mark>'+esc(src.slice(a,z))+'</mark>'+esc(src.slice(z,to))+(to<src.length?' …':'')}
+function hitHtml(h){const b=h.b,inB=h.f&&h.f.l==='Bait';
+ return `<button class="hit" data-n="${b.n}" aria-current="${b.n===st.n}"><b>Bait ${b.n}</b> · ${esc(b.judul||'')}<span class="ar" lang="ar" dir="rtl">${inB?snippet(h):esc(b.s1)}</span>${h.f&&!inB?`<span class="sn"><b>${h.f.l}:</b> ${snippet(h)}</span>`:''}</button>`}
+function renderHits(box,m){const R=search(m,st.q),n=R.hits.length,k=R.near.length;
+ $('#qInfo').textContent=!R.q?'Ketik nomor, huruf Arab, atau arti':R.num!=null&&!n?`Nomor bait 1–${m.baits.length}`:R.num!=null?'Bait ditemukan':n+' hasil'+(k?` · ${k} mirip`:'');
+ box.innerHTML=(n?R.hits.map(hitHtml).join(''):`<div class="empty">${!R.q?'Harakat saja belum bisa dicari. Tambahkan hurufnya.':R.num!=null?`${esc(m.short)} memuat bait 1–${m.baits.length}.`:`Tidak ada bait di ${esc(m.short)} yang cocok dengan “${esc(st.q.trim())}”.`+(k?'':' Coba kata yang lebih pendek, atau cari di matan lain.')}</div>`)
+  +(k?`<details class="near" ${n?'':'open'}><summary>${k} hasil mirip (beda hamzah)</summary><p class="muted">Penulisan hamzahnya berbeda dari yang Anda ketik, jadi maknanya bisa berbeda.</p>${R.near.map(hitHtml).join('')}</details>`:'');
+ box.querySelectorAll('.hit').forEach(x=>x.onclick=()=>{const no=+x.dataset.n;if(document.body.classList.contains('drawer')){document.body.classList.remove('drawer');st.focus=true;if(no===st.n)focusBait()}go(m.id,no)})}
+// Setelah hasil dipilih di laci, fokus pindah ke bait yang dibuka agar pembaca layar dan keyboard tidak tersesat.
+function focusBait(){st.focus=false;const h=$('#s-bait h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+function clearQ(){st.q='';$('#q').value='';renderSide();$('#q').focus()}
 function renderSide(){const box=$('#sideList');const m=DATA[st.matan];
  if(!m){box.innerHTML=`<div class="empty">Pilih matan di bagian atas untuk melihat daftar bab dan baitnya.</div>`;$('#progT').textContent='';$('#progB').style.width=0;return}
  const d=totalDone(m.id);$('#progT').textContent=`${d}/${m.baits.length} bait dipahami`;$('#progB').style.width=(100*d/m.baits.length)+'%';
- const q=st.q.trim().toLowerCase();
- if(q){const hits=m.baits.filter(b=>[b.s1,b.s2,b.terjemah,b.syarah,b.judul,(b.mufradat||[]).map(x=>x.join(' ')).join(' ')].join(' ').toLowerCase().includes(q));
-  box.innerHTML=hits.length?hits.map(b=>`<button class="hit" data-n="${b.n}"><b>Bait ${b.n}</b> · ${esc(b.judul||'')}<span class="ar">${esc(b.s1)}</span></button>`).join(''):`<div class="empty">Tidak ada bait yang cocok dengan “${esc(st.q)}”.</div>`;
-  box.querySelectorAll('.hit').forEach(x=>x.onclick=()=>go(m.id,+x.dataset.n));return}
+ const on=!!st.q.trim(),foc=box.contains(document.activeElement)&&document.activeElement.dataset.n,buka=box.querySelector('.near[open]');
+ $('#qRow').classList.toggle('on',on);$('#qClr').hidden=!on;
+ if(on){renderHits(box,m);if(buka&&box.querySelector('.near'))box.querySelector('.near').open=true;const f=foc&&box.querySelector(`.hit[data-n="${foc}"]`);if(f)f.focus({preventScroll:true});return}
+ $('#qInfo').textContent='';
  const cur=babOf(m,st.n);const pk=new Set(picks(m.id));
  box.innerHTML=m.babs.map(b=>{const on=b===cur;let chips='';if(on){for(let i=b.from;i<=b.to;i++)chips+=`<button class="chip ${done[m.id+'-'+i]?'done':''} ${pk.has(i)?'pk':''}" data-n="${i}" aria-current="${i===st.n}">${i}</button>`}
   return `<div class="bab ${on?'on':''}"><button data-n="${b.from}"><span><span class="bt">${esc(b.title)}</span><br><span class="br">Bait ${b.from}${b.to>b.from?'–'+b.to:''} · <span class="ar" style="font-size:15px">${esc(b.ar||'')}</span></span></span></button>${on?`<div class="chips">${chips}</div>`:''}</div>`}).join('');
@@ -312,9 +360,9 @@ function baitView(){const m=DATA[st.matan];const b=m.baits.find(x=>x.n===st.n)||
  const bab=babOf(m,b.n);const key=m.id+'-'+b.n;const isDone=!!done[key];const idx=m.baits.indexOf(b);const P=picks(m.id),inP=P.includes(b.n),prevN=stepN(m,-1),nextN=stepN(m,1);
  const mm=st.mmMode==='bab'&&bab.mindmap?bab.mindmap:b.mindmap;const narrow=window.innerWidth<700;
  const sec=[];
- sec.push(`<div class="card" id="s-bait"><div class="crumb"><span class="pill g">${esc(m.short)}</span><span class="pill">${esc(bab.title)}</span><span>Bait ${b.n} dari ${m.baits.length}</span></div>
+ sec.push(`<div class="card" id="s-bait"><div id="qzBar"></div><div class="crumb"><span class="pill g">${esc(m.short)}</span><span class="pill">${esc(bab.title)}</span><span>Bait ${b.n} dari ${m.baits.length}</span></div>
  <h1>${esc(b.judul||bab.title)}</h1>
- <div class="manuscript"><span class="num">${b.n}</span><div class="bait"><p class="ar" style="margin:0">${esc(b.s1)}</p><span class="sep">✦</span><p class="ar" style="margin:0">${esc(b.s2)}</p></div></div>
+ <div class="manuscript"><span class="num">${b.n}</span><div class="bait"><p class="ar" lang="ar" dir="rtl" style="margin:0">${esc(b.s1)}</p><span class="sep">✦</span><p class="ar" lang="ar" dir="rtl" style="margin:0">${esc(b.s2)}</p></div></div>
  <p class="terj"><b>Terjemah:</b> ${rich(b.terjemah)}</p>
  <div class="nav"><button class="btn" id="prev" ${prevN?'':'disabled'}>← Bait ${prevN||''}</button><button class="btn" id="next" ${nextN?'':'disabled'}>Bait ${nextN||''} →</button>
  <button class="btn ${isDone?'on':''}" id="doneBtn">${isDone?'✓ Sudah paham':'Tandai paham'}</button><button class="btn" id="copyBtn">Salin bait</button><button class="btn ${inP?'on':''}" id="pkTog" aria-pressed="${inP}">${inP?'★ Dalam pilihan':'☆ Tambah ke pilihan'}</button><button class="btn" id="pkOpen">Pilih bait…</button></div>
@@ -333,12 +381,13 @@ function baitView(){const m=DATA[st.matan];const b=m.baits.find(x=>x.n===st.n)||
  $('#prev').onclick=()=>prevN&&go(m.id,prevN);$('#next').onclick=()=>nextN&&go(m.id,nextN);
  $('#pkTog').onclick=()=>{const cur=picks(m.id);setPicks(m.id,inP?cur.filter(n=>n!==b.n):cur.concat(b.n));toast(inP?'Bait '+b.n+' dikeluarkan dari pilihan':'Bait '+b.n+' ditambahkan ke pilihan');renderSide();baitView()};
  $('#pkOpen').onclick=pickDlg;
- if(P.length){$('#pkEdit').onclick=pickDlg;$('#pkSheet').onclick=()=>pickSheet(m);$('#pkClr').onclick=()=>{setPicks(m.id,[]);toast('Daftar pilihan dikosongkan');renderSide();baitView()};$('#pkNav').onchange=e=>{pickNav=e.target.checked;store.set('mat_picknav',pickNav);baitView()}}
+ if(P.length){$('#pkEdit').onclick=pickDlg;$('#pkSheet').onclick=()=>pickSheet(m);$('#pkClr').onclick=()=>{if(!confirm(KOSONG))return;setPicks(m.id,[]);toast('Daftar pilihan dikosongkan');renderSide();baitView()};$('#pkNav').onchange=e=>{pickNav=e.target.checked;store.set('mat_picknav',pickNav);baitView()}}
  $('#doneBtn').onclick=()=>{if(done[key])delete done[key];else{done[key]=1;toast('Bait '+b.n+' ditandai paham')}store.set('mat_done_v2',done);baitView();renderSide()};
  $('#copyBtn').onclick=async()=>{const t=b.s1+' ... '+b.s2+'\n('+m.short+', bait '+b.n+')';try{await navigator.clipboard.writeText(t);toast('Bait disalin')}catch(e){toast('Salin otomatis tidak diizinkan di sini')}};
  document.querySelectorAll('[data-mm]').forEach(x=>x.onclick=()=>{st.mmMode=x.dataset.mm;baitView()});
  $('#mmView').onclick=()=>{st.outline=!st.outline;store.set('mat_outline',st.outline);baitView()};
  const mw=$('#mmWrap');if(mw&&!narrow)mw.scrollLeft=(mw.scrollWidth-mw.clientWidth)/2;
+ quizBar();if(st.focus)focusBait();
  document.querySelectorAll('[data-to]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById(a.dataset.to);if(el)el.scrollIntoView({behavior:'smooth'})});
 }
 function render(){document.body.classList.toggle('home',!st.matan);renderTabs();renderSide();if(!st.matan)home();else baitView()}
@@ -351,34 +400,80 @@ window.addEventListener('hashchange',route);
 window.addEventListener('maktabah:sync',e=>{done=store.get('mat_done_v2',{});if(e.detail&&e.detail.owner&&dlg._pk)dlg.close();/* daftar pilihan milik akun sebelumnya */render()});
 
 /* ---------- TOOLS ---------- */
-$('#q').addEventListener('input',e=>{st.q=e.target.value;renderSide()});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;const n=$('#sideList .near');if(n)n.open=false;renderSide();$('#sideList').scrollTop=0});
+$('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const h=document.querySelectorAll('#sideList .hit');if(h.length===1)h[0].click();else if(h.length)h[0].focus()});
+$('#qClr').onclick=clearQ;
 $('#fDec').onclick=()=>{scale=Math.max(.8,+(scale-.1).toFixed(2));store.set('mat_scale',scale);applyScale()};
 $('#fInc').onclick=()=>{scale=Math.min(1.6,+(scale+.1).toFixed(2));store.set('mat_scale',scale);applyScale()};
 $('#meetBtn').onclick=()=>{document.body.classList.toggle('meet');const on=document.body.classList.contains('meet');$('#meetBtn').textContent=on?'Keluar Meet':'Mode Meet';if(on&&scale<1.25){scale=1.25;applyScale()}else if(!on){scale=store.get('mat_scale',1);applyScale()}};
-$('#drawerBtn').onclick=()=>document.body.classList.toggle('drawer');
+// Fokus ke laci, bukan ke kolom cari, agar keyboard HP tidak langsung muncul.
+$('#drawerBtn').onclick=()=>{if(document.body.classList.toggle('drawer'))$('#side').focus({preventScroll:true})};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open&&document.body.classList.contains('drawer')){document.body.classList.remove('drawer');$('#drawerBtn').focus()}});
 document.addEventListener('click',e=>{if(document.body.classList.contains('drawer')&&!e.target.closest('aside')&&!e.target.closest('#drawerBtn'))document.body.classList.remove('drawer')});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||!st.matan||$('#dlg').open)return;const m=DATA[st.matan];const i=m.baits.findIndex(b=>b.n===st.n);
  if(e.key==='ArrowRight'){const n=stepN(m,1);if(n)go(m.id,n)}if(e.key==='ArrowLeft'){const n=stepN(m,-1);if(n)go(m.id,n)}});
-const dlg=$('#dlg');$('#dlgX').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-function openDlg(t,h){$('#dlgT').textContent=t;$('#dlgB').innerHTML=h;dlg.showModal()}
+const dlg=$('#dlg');$('#dlgX').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{if(e.target===dlg&&performance.now()-dlg._t>350)dlg.close()});/* isi dialog baru berganti: ketukan ganda bisa jatuh di luar dialog yang mengecil */
+function openDlg(t,h){$('#dlgT').textContent=t;$('#dlgB').innerHTML=h;dlg._t=performance.now();if(!dlg.open)dlg.showModal()}
 $('#libBtn').onclick=()=>{const ms=st.matan?[DATA[st.matan]]:ORDER.map(o=>DATA[o.id]).filter(Boolean);
  openDlg('Pustaka: matan & kitab rujukan',ms.map(m=>`<h3 style="margin:4px 0 10px;color:var(--green)">${esc(m.short)}</h3>
  <div class="ref"><div class="ar">${esc(m.ar)}</div><b>${esc(m.author)}</b><p class="muted" style="margin:6px 0 0">${rich(m.intro||'')}</p></div>
  ${(m.refs||[]).map(r=>`<div class="ref"><div class="ar">${esc(r.ar||'')}</div><b>${esc(r.title)}</b> — <small>${esc(r.author)}</small><p style="margin:6px 0 0;font-size:14px">${rich(r.note||'')}</p>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="font-size:13px">Buka di Maktabah Syamilah</a>`:''}</div>`).join('')}`).join('<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">'))};
-let quiz=null;
-function quizRender(){const q=quiz.items[quiz.i];if(!q){/* [sync] */if(!quiz._sent){quiz._sent=1;try{window.MaktabahSync&&MaktabahSync.quizDone(quiz.m,quiz.score,quiz.items.length,quiz.own)}catch(e){}}openDlg('Hasil kuis',`<div class="empty"><b style="font-size:34px;color:var(--green)">${quiz.score}/${quiz.items.length}</b><p>${quiz.score/quiz.items.length>=.8?'Mumtaz! Pemahaman Anda kuat.':'Ulangi syarah pada bait yang tertera di pembahasan soal yang keliru.'}</p><button class="btn on" id="qAgain">Ulangi kuis</button></div>`);$('#qAgain').onclick=startQuiz;return}
- openDlg(`Kuis ${quiz.title} · ${quiz.i+1}/${quiz.items.length}`,`<p style="font-weight:650">${rich(q.q)}</p>${q.o.map((o,i)=>`<button class="opt ${quiz.a!=null?(i===q.k?'ok':(i===quiz.a?'no':'')):''}" data-i="${i}" ${quiz.a!=null?'disabled':''}>${String.fromCharCode(65+i)}. ${rich(o)}</button>`).join('')}
- ${quiz.a!=null?`<div class="tahqiq" style="margin-top:8px"><b>${quiz.a===q.k?'Tepat.':'Kurang tepat.'}</b> ${rich(q.why||'')}${q.n?` <a href="#${quiz.m}-${q.n}" id="qGo">Lihat bait ${q.n}</a>`:''}</div><p style="text-align:right"><button class="btn on" id="qNext">Lanjut →</button></p>`:''}`);
- document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{quiz.a=+b.dataset.i;if(quiz.a===q.k)quiz.score++;quizRender()});
- const nx=$('#qNext');if(nx)nx.onclick=()=>{quiz.i++;quiz.a=null;quizRender()};const g=$('#qGo');if(g)g.onclick=()=>dlg.close()}
-function startQuiz(){const m=st.matan?DATA[st.matan]:DATA[ORDER.find(o=>DATA[o.id]).id];let items=(m.quiz||[]).slice();
- const P=st.matan&&pickNav?picks(m.id):[];const fromP=items.filter(q=>P.includes(q.n));
- if(fromP.length>=3)items=fromP;else if(st.matan){const bab=babOf(m,st.n);const local=items.filter(q=>q.n>=bab.from&&q.n<=bab.to);if(local.length>=3)items=local}
- items.sort(()=>Math.random()-.5);quiz={m:m.id,title:m.short,items:items.slice(0,10),i:0,a:null,score:0,own:window.MaktabahSync&&MaktabahSync.owner()/* [sync] */};quizRender()}
+/* ---------- KUIS ---------- */
+// Kuis berjalan hanya disimpan di memori. own = pemilik saat kuis dimulai: hasilnya dikirim ke akun itu [sync],
+// dan kuis tidak ditawarkan lagi setelah akun berganti.
+let quiz=null;const MAX_SOAL=10,MIN_SKOR=3;/* di bawah ini js/sync.js tidak mencatat skor */
+const pemilik=()=>window.MaktabahSync&&MaktabahSync.owner();
+const milikku=()=>!!quiz&&quiz.own===pemilik();
+const berjalan=()=>milikku()&&quiz.i<quiz.items.length;
+// Potongan Arab di soal dibungkus .ar agar font dan arahnya benar.
+const arab=s=>{const h=rich(s);return h.includes('class="ar"')?h:h.replace(/[\u0600-\u06ff﴾﴿ﷺ](?:[\u0600-\u06ff﴾﴿ﷺ\s.,:…]*[\u0600-\u06ff﴾﴿ﷺ])?/g,'<span class="ar" lang="ar" dir="rtl">$&</span>')};
+function shuffled(a){const l=a.slice();for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l}
+// Bekerja pada salinan: urutan soal dan pilihan diacak, kunci (k) ikut dipetakan, data asli tidak berubah.
+const quizItems=bank=>shuffled(bank).slice(0,MAX_SOAL).map(q=>{const u=shuffled(q.o.map((_,i)=>i));return{...q,src:q,o:u.map(i=>q.o[i]),k:u.indexOf(q.k)}});
+const soalBab=(m,bab)=>(m.quiz||[]).filter(q=>q.n>=bab.from&&q.n<=bab.to);
+function mulai(m,scope,bank,ulang){quiz={m:m.id,title:m.short,scope,items:quizItems(bank),i:0,a:null,score:0,missed:[],ulang:!!ulang,own:pemilik()/* [sync] */};quizRender()}
+function quizPage(t,h){openDlg(t,`<div class="qz">${h}</div>`);$('#dlgB').scrollTop=0;const e=$('#dlgT');e.tabIndex=-1;e.focus({preventScroll:true})}
+function startQuiz(){if(st.matan)return quizPlan(DATA[st.matan]);
+ const ms=ORDER.map(o=>DATA[o.id]).filter(Boolean);
+ quizPage('Kuis: pilih matan',`<div class="qplan">${lanjutHtml()}${ms.map(m=>`<button class="btn" data-qm="${m.id}">${esc(m.short)}<small>${(m.quiz||[]).length} soal</small></button>`).join('')}</div>`);bindLanjut();
+ $('#dlgB').querySelectorAll('[data-qm]').forEach(b=>b.onclick=()=>quizPlan(DATA[b.dataset.qm]))}
+const lanjutHtml=()=>berjalan()?`<button class="btn on" id="qResume">Lanjutkan kuis ${esc(quiz.title)} · soal ${quiz.i+1} dari ${quiz.items.length}<small>${esc(quiz.scope)}</small></button><p class="muted">Memulai kuis baru akan mengganti kuis ini.</p>`:'';
+const bindLanjut=()=>{const b=$('#qResume');if(b)b.onclick=quizRender};
+function quizPlan(m){const bank=m.quiz||[],bab=st.matan===m.id?babOf(m,st.n):null,P=picks(m.id),G=[];
+ const jml=n=>n>MAX_SOAL?`${MAX_SOAL} soal acak dari ${n}`:n+' soal';
+ if(bab)G.push({t:'Bab ini: '+bab.title,b:soalBab(m,bab),no:'Belum ada soal untuk bab ini. Pilih bab lain atau berlatih dari seluruh matan.'});
+ if(P.length)G.push({t:`Bait pilihan (${P.length} bait)`,b:bank.filter(q=>P.includes(q.n)),no:'Belum ada soal untuk bait pilihan Anda.'});
+ G.push({t:'Seluruh matan',b:bank,no:'Belum ada soal untuk matan ini.'});
+ const L=m.babs.filter(x=>x!==bab).map(x=>({t:x.title,b:soalBab(m,x)})).filter(x=>x.b.length),all=G.concat(L);
+ const btn=(g,i)=>g.b.length?`<button class="btn" data-g="${i}">${esc(g.t)}<small>${jml(g.b.length)}</small></button>`:`<p class="muted"><b>${esc(g.t)}</b><br>${g.no}</p>`;
+ quizPage('Kuis '+m.short,`<div class="qplan">${lanjutHtml()}<p>Pilih cakupan soal.</p>${G.map(btn).join('')}${L.length?`<details><summary>Pilih bab lain (${L.length} bab punya soal)</summary>${L.map((g,i)=>btn(g,G.length+i)).join('')}</details>`:''}<p class="muted">Kuis ini untuk latihan mandiri. Jika Anda masuk ke akun, skor dari ${MIN_SKOR} soal atau lebih ikut dicatat.</p></div>`);bindLanjut();
+ $('#dlgB').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=all[+b.dataset.g];mulai(m,g.t,g.b)})}
+function quizRender(){const q=quiz.items[quiz.i];if(!q)return quizHasil();const sudah=quiz.a!=null,h=String.fromCharCode;
+ quizPage(`Kuis ${quiz.title} · ${quiz.i+1}/${quiz.items.length}`,`<p class="muted" style="margin:0">${esc(quiz.scope)}</p><p style="font-weight:650">${arab(q.q)}</p>${q.o.map((o,i)=>`<button class="opt ${sudah?(i===q.k?'ok':(i===quiz.a?'no':'')):''}" data-i="${i}" ${sudah?'disabled':''}>${sudah&&i===q.k?'✓ ':sudah&&i===quiz.a?'✕ ':''}${h(65+i)}. ${arab(o)}${sudah&&i===quiz.a?' <small>(jawaban Anda)</small>':''}</button>`).join('')}
+ ${sudah?`<div class="tahqiq" id="qFb" tabindex="-1" style="margin-top:8px"><b>${quiz.a===q.k?'Tepat.':'Kurang tepat.'} Jawabannya ${h(65+q.k)}.</b> ${arab(q.why||'')}${q.n?` <a href="#${quiz.m}-${q.n}" id="qGo">Lihat bait ${q.n}</a>`:''}</div><p style="text-align:right"><button class="btn on" id="qNext">${quiz.i+1<quiz.items.length?'Lanjut →':'Lihat hasil'}</button></p>`:''}`);
+ // Jeda singkat setelah layar berganti, agar ketukan ganda tidak ikut menjawab atau melewati soal berikutnya.
+ const t0=performance.now(),cepat=()=>performance.now()-t0<300;
+ if(!sudah){document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(cepat()||quiz.a!=null)return;quiz.a=+b.dataset.i;if(quiz.a===q.k)quiz.score++;else quiz.missed.push(q);quizRender()});return}
+ const f=$('#qFb');f.focus({preventScroll:true});$('#qNext').scrollIntoView({block:'nearest'});
+ $('#qNext').onclick=()=>{if(cepat())return;quiz.i++;quiz.a=null;quizRender()};const g=$('#qGo');if(g)g.onclick=()=>dlg.close()}
+function quizHasil(){const n=quiz.items.length,s=quiz.score,X=quiz.missed;
+ /* [sync] ulangan soal yang salah tidak dikirim, agar rata-rata skor tidak naik semu */
+ if(!quiz._sent){quiz._sent=1;if(!quiz.ulang)try{window.MaktabahSync&&MaktabahSync.quizDone(quiz.m,s,n,quiz.own)}catch(e){}}
+ const ket=quiz.ulang?'Ulangan soal yang salah tidak dicatat sebagai skor.':n<MIN_SKOR?`Latihan singkat. Skor di bawah ${MIN_SKOR} soal tidak dicatat di akun.`:'';
+ quizPage('Hasil kuis',`<div class="empty" style="padding-bottom:8px"><b style="font-size:34px;color:var(--green)">${s}/${n}</b><p>${s} dari ${n} benar · ${esc(quiz.scope)}</p>${n>=MIN_SKOR&&s/n>=.8?'<p><b>Mumtaz! Pertahankan latihan Anda.</b></p>':''}${ket?`<p class="muted">${ket}</p>`:''}</div>
+ ${X.length?`<h2>Pelajari kembali</h2>${X.map(q=>`<div class="ref"><b>${arab(q.q)}</b><p style="margin:6px 0">Jawaban: ${arab(q.o[q.k])}</p><p class="muted" style="margin:0 0 6px">${arab(q.why||'')}</p><a href="#${quiz.m}-${q.n}" data-close>Baca bait ${q.n}</a></div>`).join('')}`:''}
+ <div class="nav" style="justify-content:center">${X.length?`<button class="btn" id="qRetry">Ulangi ${X.length} soal yang salah</button>`:''}<button class="btn on" id="qAgain">Pilih kuis lagi</button></div>`);
+ $('#dlgB').querySelectorAll('[data-close]').forEach(a=>a.onclick=()=>dlg.close());
+ const m=DATA[quiz.m];if(X.length)$('#qRetry').onclick=()=>mulai(m,'Ulangan soal yang salah',X.map(q=>q.src),true);$('#qAgain').onclick=()=>quizPlan(m)}
+// Bilah di halaman bait untuk kembali ke kuis atau pembahasannya setelah membuka "Lihat bait".
+function quizBar(){const e=$('#qzBar');if(!e)return;const j=berjalan();if(!j&&!(milikku()&&quiz.missed.length&&!quiz.tutup)){e.innerHTML='';return}
+ e.innerHTML=`<div class="pickbar"><b>Kuis ${esc(quiz.title)}:</b> <span>${j?`soal ${quiz.i+1} dari ${quiz.items.length}`:`${quiz.score}/${quiz.items.length} benar`}</span><button class="btn on" id="qzGo">${j?'Lanjutkan kuis':'Lihat pembahasan'}</button>${j?'':'<button class="btn" id="qzX">Tutup</button>'}</div>`;
+ $('#qzGo').onclick=quizRender;const x=$('#qzX');if(x)x.onclick=()=>{quiz.tutup=true;quizBar()}}
 $('#quizBtn').onclick=startQuiz;
 
 /* ---------- PILIH BAIT ---------- */
 let pickNav=store.get('mat_picknav',true);
+const KOSONG='Kosongkan daftar bait pilihan di matan ini? Tanda paham tidak berubah.';
 function picks(id){const m=DATA[id];const set=new Set(store.get('mat_pick_'+id,[]));return m?m.baits.map(b=>b.n).filter(n=>set.has(n)):[]}
 function setPicks(id,arr){store.set('mat_pick_'+id,[...new Set(arr)].sort((a,b)=>a-b))}
 function parseRange(str,max){const d=String(str).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[–—]/g,'-').replace(/\s*-\s*/g,'-');const out=[];
@@ -389,7 +484,7 @@ function pickDlg(){const m=st.matan?DATA[st.matan]:DATA[ORDER.find(o=>DATA[o.id]
  const save=()=>setPicks(id,[...sel]);
  const body=()=>`<div class="pk-top"><div><label for="pkGo">Lompat ke bait nomor</label><div class="pk-row"><input id="pkGo" inputmode="numeric" placeholder="1–${max}" autocomplete="off"><button class="btn on" id="pkGoB">Buka</button></div></div>
  <div><label for="pkRg">Pilih banyak sekaligus</label><div class="pk-row"><input id="pkRg" placeholder="mis. 6-16, 23, 29" autocomplete="off"><button class="btn" id="pkRgB">Tambahkan</button></div></div></div>
- <p class="muted" style="font-size:13px;margin:0">Ketuk nomor untuk memasukkan atau mengeluarkannya dari daftar pilihan. Nomor bertepi hijau adalah bait yang sedang dibuka. Setelah ada pilihan, tombol ←/→, kuis, dan lembar belajar mengikuti bait pilihan.</p>
+ <p class="muted" style="font-size:13px;margin:0">Ketuk nomor untuk memasukkan atau mengeluarkannya dari daftar pilihan. Nomor bertepi hijau adalah bait yang sedang dibuka. Setelah ada pilihan, tombol ←/→ dan lembar belajar mengikuti bait pilihan, dan kuis menawarkannya sebagai cakupan soal.</p>
  ${m.babs.map(bb=>{const ns=[];for(let i=bb.from;i<=bb.to;i++)ns.push(i);const all=ns.every(n=>sel.has(n));
   return `<div class="pk-bab"><b>${esc(bb.title)} <small class="muted">· ${bb.from}${bb.to>bb.from?'–'+bb.to:''}</small></b><button class="btn" data-bab="${bb.from}-${bb.to}" style="min-height:30px;font-size:12.5px;padding:3px 10px">${all?'Lepas bab':'Pilih bab'}</button></div>
   <div class="pk-grid">${ns.map(n=>`<button data-pk="${n}" aria-pressed="${sel.has(n)}" class="${n===st.n&&st.matan===id?'cur':''}" title="${esc((m.baits.find(b=>b.n===n)||{}).judul||'')}">${n}</button>`).join('')}</div>`}).join('')}
@@ -404,19 +499,19 @@ function pickDlg(){const m=st.matan?DATA[st.matan]:DATA[ORDER.find(o=>DATA[o.id]
   const rgB=()=>{const ns=parseRange($('#pkRg').value,max);if(!ns.length){toast('Contoh format: 6-16, 23, 29');return}ns.forEach(n=>sel.add(n));save();draw();toast(ns.length+' bait ditambahkan')};
   $('#pkRgB').onclick=rgB;$('#pkRg').onkeydown=e=>{if(e.key==='Enter')rgB()};
   $('#pkAll').onclick=()=>{m.baits.forEach(b=>sel.add(b.n));save();draw()};
-  $('#pkNone').onclick=()=>{sel.clear();save();draw()};
+  $('#pkNone').onclick=()=>{if(sel.size&&!confirm(KOSONG))return;sel.clear();save();draw()};
   $('#pkStart').onclick=()=>{if(!sel.size)return;pickNav=true;store.set('mat_picknav',true);dlg.close();go(id,Math.min(...sel))};
   $('#pkSheetB').onclick=()=>pickSheet(m)}
  dlg._pk=true;openDlg('Pilih bait — '+m.short,'');draw()}
 function pickSheet(m){const P=picks(m.id);if(!P.length){toast('Belum ada bait pilihan');return}
  const items=P.map(n=>m.baits.find(b=>b.n===n));
- dlg._pk=true;openDlg('Lembar belajar — '+m.short+' ('+rangeLabel(P)+')',`<div class="pk-sheet">${items.map(b=>`<div class="item"><b>Bait ${b.n}</b> · <span class="muted">${esc(b.judul||'')}</span><div class="ar">${esc(b.s1)} ✦ ${esc(b.s2)}</div><div style="font-size:14px">${rich(b.terjemah||'')}</div><p style="margin:6px 0 0"><a href="#${m.id}-${b.n}" data-close>Buka syarah bait ${b.n} →</a></p></div>`).join('')}</div>
+ dlg._pk=true;openDlg('Lembar belajar — '+m.short+' ('+rangeLabel(P)+')',`<div class="pk-sheet">${items.map(b=>`<div class="item"><b>Bait ${b.n}</b> · <span class="muted">${esc(b.judul||'')}</span><div class="ar" lang="ar" dir="rtl">${esc(b.s1)} ✦ ${esc(b.s2)}</div><div style="font-size:14px">${rich(b.terjemah||'')}</div><p style="margin:6px 0 0"><a href="#${m.id}-${b.n}" data-close>Buka syarah bait ${b.n} →</a></p></div>`).join('')}</div>
  <div class="pk-foot"><span>${P.length} bait</span><span style="display:flex;gap:8px"><button class="btn" id="shBack">← Ubah pilihan</button><button class="btn on" id="shCopy">Salin semua bait</button></span></div>`);
  $('#dlgB').querySelectorAll('[data-close]').forEach(a=>a.onclick=()=>dlg.close());
  $('#shBack').onclick=pickDlg;
  $('#shCopy').onclick=async()=>{const t=items.map(b=>'['+b.n+'] '+b.s1+' ... '+b.s2+'\n'+String(b.terjemah||'').replace(/\*\*|\*/g,'')).join('\n\n')+'\n\n('+m.short+', bait '+rangeLabel(P)+')';try{await navigator.clipboard.writeText(t);toast('Bait pilihan disalin')}catch(e){toast('Salin otomatis tidak diizinkan di sini')}}}
 $('#pickBtn').onclick=pickDlg;
-dlg.addEventListener('close',()=>{if(dlg._pk){dlg._pk=false;if(st.matan){renderSide();baitView()}}});
+dlg.addEventListener('close',()=>{quizBar();if(dlg._pk){dlg._pk=false;if(st.matan){renderSide();baitView()}}});
 
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(st.matan)baitView()},300)});
 if(document.fonts)document.fonts.ready.then(()=>{if(st.matan)baitView();else if(!st.matan)home()});

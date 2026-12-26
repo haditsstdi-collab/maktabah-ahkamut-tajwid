@@ -69,8 +69,15 @@ capacitor.config.json       appId com.maktabah.ahkamuttajwid (permanen di Play S
   Belajar. Laci bab = class `drawer` di `<body>`; Mode Meet = class `meet`.
 - Tema: CSS `light-dark()` + `color-scheme`, menghormati `<html data-theme="light|dark">`.
   Belum ada tombol tema di UI (ditunda); saat ini mengikuti tema HP.
-- Kuis: `startQuiz()` → `quizRender()`; skor akhir di cabang `if(!q)` (`quiz.m`, `quiz.score`,
-  `quiz.items.length`). Hook sinkron dipasang di situ.
+- Kuis: `startQuiz()` (dari beranda pilih matan dulu) → `quizPlan(m)` (pilih cakupan: bab ini, bait pilihan,
+  seluruh matan, bab lain) → `mulai()` → `quizRender()` → `quizHasil()`. Cakupan tidak boleh diperluas diam-diam.
+  Soal dan pilihan diacak pada salinan (`quizItems`), kunci `k` ikut dipetakan. Kuis berjalan hanya di memori;
+  `quizBar()` menawarkan kembali setelah "Lihat bait". Hook sinkron ada di `quizHasil()`; ulangan soal salah
+  tidak dikirim, dan `js/sync.js` (`MIN_QUIZ`) menolak skor di bawah 3 soal karena dasbor MAHAS merata-ratakan
+  persen tiap sesi.
+- Pencarian: `search(m,raw)`. Hanya kunci (`keyOf`) yang dinormalkan: harakat, tatwil, tanda waqaf, angka Arab.
+  Beda hamzah (أ إ آ ا, ؤ و, ئ ي) **tidak** disamakan, tetapi tampil terpisah sebagai "hasil mirip"
+  (keputusan pemilik, 26 Des 2026). Huruf lain (ة/ه, ى/ي) tidak disamakan.
 
 ### Kunci localStorage (helper `store.get/set`, nilai JSON)
 
@@ -101,7 +108,7 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
 |---|---|---|---|
 | `maktabah_progress` | `user_id, matan_id text, bait_n int, updated_at` | PK `(user_id, matan_id, bait_n)` | baris ada = paham; batal paham = hapus baris |
 | `maktabah_picks` | `user_id, matan_id text, bait_numbers int[], updated_at` | PK `(user_id, matan_id)` | menang yang `updated_at` terbaru |
-| `maktabah_quiz_results` | `id, user_id, matan_id, score int, total_questions int, client_id uuid unique, created_at` | `id` | hanya tambah; `client_id` mencegah duplikat saat kirim ulang |
+| `maktabah_quiz_results` | `id, user_id, matan_id, score int, total_questions int, client_id uuid unique, created_at` | `id` | hanya tambah, minimal 3 soal; `client_id` mencegah duplikat saat kirim ulang |
 
 - **Database ini dipakai bersama portal MAHAS** (repo `mahas-portal`): satu akun untuk keduanya, dan
   kebijakan "Staff membaca data" membuat pengajar/admin bisa membaca baris semua peserta. Karena itu
@@ -179,7 +186,7 @@ cd android && ./gradlew bundleRelease   # app-release.aab bertanda tangan (butuh
    ganti PNG di `assets/` lalu jalankan `npm run assets` untuk membuat ulang `mipmap-*` dan splash.
 4. Login, sinkron Supabase, hapus akun: **selesai**. Jalankan `supabase/schema.sql` sekali di SQL Editor.
    `www/js/sync.js` menangkap `localStorage.setItem` untuk `mat_done_v2`/`mat_pick_*` (tanpa mengubah
-   kode aplikasi); hook di `index.html`: tombol `#accBtn`, `MaktabahSync.quizDone()` di `quizRender()`,
+   kode aplikasi); hook di `index.html`: tombol `#accBtn`, `MaktabahSync.quizDone()` di `quizHasil()`,
    event `maktabah:sync` (muat ulang `done` lalu `render()`), dan 3 tag script. Sebelum login hanya
    hasil kuis yang diantrekan (maks. 500 per pemilik). Isolasi antar akun: lihat Rencana revisi, fase 1.
    `npm run config` membuat `www/config.js` dari env/`.env`/`config.example.js`.
@@ -210,5 +217,7 @@ Satu fase per giliran; tunggu konfirmasi pemilik sebelum fase berikutnya.
 Satu fase per persetujuan pemilik, dikerjakan lokal **tanpa push/deploy/rilis** sampai pemilik meminta.
 
 1. Keamanan akun dan isolasi progres (`www/js/sync.js`, dialog Akun, halaman hapus akun): **selesai**.
-2. Kuis dan pencarian Arab. 3. Kenyamanan membaca. 4. Bantuan akun dan kebijakan privasi.
+2. Kuis dan pencarian Arab (`www/index.html`): **selesai**.
+3. Kenyamanan membaca.
+4. Bantuan akun dan kebijakan privasi.
 5. Luring, aksesibilitas, dan persiapan rilis.

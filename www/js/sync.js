@@ -6,7 +6,7 @@
    - Perubahan ditangkap dari localStorage.setItem lalu masuk antrean mat_sync_queue_<pemilik>.
      Antrean hanya dikirim oleh akun pemiliknya.
    - Data tamu baru masuk ke akun jika pengguna menyetujuinya di dialog Akun.
-   - Hasil kuis dikirim lewat MaktabahSync.quizDone() (hook di quizRender). */
+   - Hasil kuis dikirim lewat MaktabahSync.quizDone() (hook di quizHasil). */
 (function () {
   'use strict';
   var MATAN = ['tuhfah', 'jazariyyah', 'mufid', 'salsabil'];
@@ -16,6 +16,7 @@
   var ACTIVE = ['mat_done_v2'];
   MATAN.forEach(function (m) { ACTIVE.push('mat_pick_' + m, 'mat_last_' + m); });
   var MAX_QUIZ = 500; // hasil kuis tertunda per pemilik
+  var MIN_QUIZ = 3; // skor latihan lebih pendek tidak dikirim: dasbor MAHAS merata-ratakan persen tiap sesi
   var MAIL = 'maqiqihya@gmail.com', DEL_PAGE = 'https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/hapus-akun.html';
   var RETRY = [30000, 120000, 600000]; // setelah itu menunggu online, aplikasi dibuka lagi, atau tombol
   var LS = window.localStorage;
@@ -445,7 +446,7 @@
     owner: owner,
     // own: pemilik saat kuis dimulai, agar hasil tidak berpindah jika akun berganti di tengah kuis
     quizDone: function (m, score, total, own) {
-      if (MATAN.indexOf(m) < 0 || !(total > 0)) return;
+      if (MATAN.indexOf(m) < 0 || !(total >= MIN_QUIZ)) return;
       enqueue({ t: 'quiz', m: m, score: score, total: total, cid: uuid(), at: new Date().toISOString() }, own);
     },
     sync: function () { return sync(true); }
