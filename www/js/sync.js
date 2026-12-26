@@ -17,7 +17,10 @@
   MATAN.forEach(function (m) { ACTIVE.push('mat_pick_' + m, 'mat_last_' + m); });
   var MAX_QUIZ = 500; // hasil kuis tertunda per pemilik
   var MIN_QUIZ = 3; // skor latihan lebih pendek tidak dikirim: dasbor MAHAS merata-ratakan persen tiap sesi
-  var MAIL = 'maqiqihya@gmail.com', DEL_PAGE = 'https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/hapus-akun.html';
+  var MIN_PASS = 8; // hanya untuk akun baru, sama dengan portal MAHAS
+  var SITE = 'https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/', DEL_PAGE = SITE + 'hapus-akun.html', PRIV_PAGE = SITE + 'privacy-policy.html';
+  // Akunnya sama dengan portal MAHAS. Tautan reset hanya berlaku di browser yang memintanya, jadi diminta dari portal.
+  var RESET = 'mahas.web.id/forgot-password', MAIL = 'maqiqihya@gmail.com';
   var RETRY = [30000, 120000, 600000]; // setelah itu menunggu online, aplikasi dibuka lagi, atau tombol
   var LS = window.localStorage;
   var rawSet = Storage.prototype.setItem;
@@ -323,17 +326,69 @@
     document.getElementById('dlgT').textContent = 'Akun & sinkron';
     accOpen = true; render(); if (!dlg.open) dlg.showModal();
   }
-  if (dlg) dlg.addEventListener('close', function () { accOpen = false; });
-  // Subhalaman (keluar/hapus) tidak ditimpa saat sinkron berjalan di belakangnya.
-  function refreshDlg() { if (accOpen && dlg.open && (!view || !user)) render(''); }
+  if (dlg) dlg.addEventListener('close', function () {
+    var p = document.getElementById('acP');
+    if (p) p.value = '';
+    typed = ''; accOpen = false;
+  });
+  // Subhalaman (keluar/hapus) dan isian masuk tidak ditimpa saat sinkron atau jaringan berubah di belakangnya.
+  function refreshDlg() {
+    if (!accOpen || !dlg.open) return;
+    var g = document.getElementById('acGuest'), off = document.getElementById('acOff');
+    if (g && !user) { if (off) off.hidden = online(); return; }
+    if (g || !view || !user) render('');
+  }
 
-  var INP = 'style="width:100%;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper2);color:var(--ink)"';
+  var INP = 'style="width:100%;min-height:44px;font-family:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper2);color:var(--ink)"';
   var ROW = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">', RED = 'style="border-color:var(--rose);color:var(--rose)"';
   function guestText(g) {
     return [g.done && g.done + ' bait paham', g.picks && g.picks + ' bait pilihan', g.quiz && g.quiz + ' hasil kuis'].filter(Boolean).join(', ');
   }
-  // mode: '' (utama), 'out' keluar, 'del' hapus data Maktabah, 'acc' minta hapus akun, 'gdel' hapus data tamu
-  var view = '';
+  var LINKS = '<p class="muted" style="margin-bottom:0"><a href="' + PRIV_PAGE + '" target="_blank" rel="noopener">Kebijakan privasi</a> · <a href="' + DEL_PAGE + '" target="_blank" rel="noopener">Cara menghapus akun</a></p>';
+  // mode: '' (utama), 'out' keluar, 'del' hapus data Maktabah, 'acc' minta hapus akun, 'gdel' hapus data tamu;
+  // sebelum masuk: '' masuk, 'up' daftar, 'lupa' atur ulang kata sandi
+  var view = '', typed = ''; // typed: email yang sudah diketik, dibawa antarhalaman
+  function guestView() {
+    var head = function (t) { return '<div id="acGuest"><p style="margin-top:0"><b id="acH" tabindex="-1" style="outline:0">' + t + '</b></p>'; };
+    if (view === 'lupa') {
+      return head('Atur ulang kata sandi') +
+        '<p>Akun Maktabah sama dengan akun portal MAHAS, jadi kata sandinya diatur ulang lewat portal.</p><ol style="padding-left:22px">' +
+        '<li>Buka <b>' + RESET + '</b> dan tulis email akun Anda.</li>' +
+        '<li>Buka tautan di email yang datang dengan browser yang sama, lalu buat kata sandi baru.</li>' +
+        '<li>Kembali ke aplikasi ini dan masuk dengan kata sandi baru.</li></ol>' +
+        (navigator.standalone === true ? '<p class="muted" id="acIos">Di iPhone, ketik alamat itu langsung di Safari. Tautan dari email bisa ditolak jika halamannya dibuka dari dalam aplikasi ini.</p>' : '') +
+        '<p class="muted">Email tidak masuk? Periksa folder Spam, dan pastikan alamatnya sama dengan yang didaftarkan. Data di HP ini tidak berubah.</p>' +
+        ROW + '<a class="btn on" id="acReset" style="text-decoration:none" href="https://' + RESET + '" target="_blank" rel="noopener">Buka halaman portal</a><button class="btn" id="acBack">Kembali</button></div></div>';
+    }
+    var up = view === 'up';
+    return head(up ? 'Daftar akun baru' : 'Masuk') +
+      (up ? '<p>Sudah punya akun portal MAHAS? Tidak perlu mendaftar lagi. Masuk dengan email dan kata sandi yang sama.</p>'
+        : '<p>Anda bisa membaca dan berlatih tanpa akun. Masuk untuk menyinkronkan data yang Anda pilih. Akun portal MAHAS bisa langsung dipakai di sini.</p>') +
+      '<form id="acF" class="pk-top" style="grid-template-columns:1fr">' +
+      '<div><label for="acE">Email</label><input id="acE" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required value="' + esc(typed) + '" ' + INP + '></div>' +
+      '<div><label for="acP">Kata sandi' + (up ? ' (minimal ' + MIN_PASS + ' karakter)' : '') + '</label><div class="pk-row"><input id="acP" type="password" autocomplete="' + (up ? 'new-password" minlength="' + MIN_PASS : 'current-password') + '" required ' + INP + '>' +
+      '<button class="btn" id="acEye" type="button" aria-pressed="false" aria-label="Tampilkan kata sandi">Tampilkan</button></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" id="acIn" type="submit">' + (up ? 'Buat akun' : 'Masuk') + '</button>' +
+      (up ? '<button class="btn" id="acBack" type="button">Kembali ke Masuk</button>' : '<button class="btn" id="acUp" type="button">Daftar akun baru</button><button class="btn" id="acLupa" type="button">Lupa kata sandi?</button>') + '</div>' +
+      '<div id="acMsg" role="status" aria-live="polite"></div></form>' +
+      '<p class="muted" id="acOff"' + (online() ? ' hidden' : '') + '>Anda sedang offline. Masuk dan daftar butuh internet.</p>' +
+      (kept() ? '<p class="muted" id="acKept">Ada data akun yang tersimpan di HP ini. Masuk lagi dengan akun tersebut untuk menampilkannya.</p>' : '') +
+      '<p class="muted">Data yang dibuat tanpa akun hanya ada di HP ini dan baru terkirim jika Anda menyetujuinya setelah masuk. Progres, bait pilihan, dan skor kuis yang tersinkron bisa dilihat admin dan pengajar MAHAS.</p>' + LINKS + '</div>';
+  }
+  // Pesan disusun dari kode galat Supabase Auth; teks asli server tidak ditampilkan.
+  function authMsg(e) {
+    var c = e && e.code || '', s = e && e.status || 0;
+    if (c === 'invalid_credentials') return 'Email atau kata sandi tidak cocok. Periksa lagi, atau pilih Lupa kata sandi.';
+    if (c === 'user_already_exists' || c === 'email_exists') return 'Email ini sudah punya akun, mungkin dari portal MAHAS. Kembali ke Masuk dan pakai kata sandi akun itu, atau pilih Lupa kata sandi di sana.';
+    if (c === 'email_not_confirmed') return 'Email ini belum dikonfirmasi. Buka tautan di email konfirmasi, lalu masuk lagi.';
+    if (c === 'weak_password') return 'Kata sandi ini terlalu mudah ditebak. Pakai yang lebih panjang, dengan huruf dan angka.';
+    if (c === 'email_address_invalid' || c === 'validation_failed') return 'Alamat email tidak dikenali. Periksa penulisannya.';
+    if (c === 'user_banned') return 'Akun ini sedang dinonaktifkan. Hubungi admin di ' + MAIL + '.';
+    if (c === 'signup_disabled' || c === 'email_provider_disabled') return 'Pendaftaran akun sedang ditutup. Anda tetap bisa memakai aplikasi tanpa akun.';
+    if (s === 429 || /^over_/.test(c)) return 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.';
+    if (!s || s >= 500) return 'Server belum bisa dihubungi. Periksa internet Anda, lalu coba lagi. Aplikasi tetap bisa dipakai tanpa akun.';
+    return 'Permintaan belum berhasil. Coba lagi nanti, atau hubungi ' + MAIL + '.';
+  }
   function render(mode) {
     if (!accOpen || !dlg.open && mode !== undefined) return;
     view = mode || '';
@@ -341,14 +396,7 @@
     if (!configured) {
       h = '<div class="ref"><b>Sinkron belum diaktifkan</b><p class="muted" style="margin:6px 0 0">Aplikasi berjalan penuh tanpa akun. Progres, bait pilihan, dan skor kuis tersimpan di perangkat ini.</p></div>';
     } else if (!user) {
-      h = '<p style="margin-top:0">Masuk agar progres bait, bait pilihan, dan skor kuis tersimpan di akun dan bisa dipakai di perangkat lain. Tanpa akun, aplikasi tetap berjalan penuh.</p>' +
-        '<p class="muted">Data yang Anda buat tanpa akun di HP ini tidak ikut terkirim, kecuali Anda menyetujuinya setelah masuk.</p>' +
-        '<form id="acF" class="pk-top" style="grid-template-columns:1fr">' +
-        '<div><label for="acE">Email</label><input id="acE" type="email" autocomplete="email" required ' + INP + '></div>' +
-        '<div><label for="acP">Kata sandi (min. 6 karakter)</label><input id="acP" type="password" autocomplete="current-password" minlength="6" required ' + INP + '></div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" id="acIn" type="submit">Masuk</button><button class="btn" id="acUp" type="button">Daftar akun baru</button></div></form>' +
-        (kept() ? '<p class="muted" id="acKept">Ada data akun yang tersimpan di HP ini. Masuk lagi dengan akun tersebut untuk menampilkannya.</p>' : '') +
-        (online() ? '' : '<p class="muted">Anda sedang offline. Masuk dan daftar butuh internet.</p>');
+      h = guestView();
     } else {
       var n = queue(user.id).length, at = meta(user.id).at, g = guestInfo();
       if (view === 'out') {
@@ -382,7 +430,8 @@
         }
         h += '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on" id="acSync" ' + (busy || !online() ? 'disabled' : '') + '>' + (lastErr && !busy ? 'Coba lagi' : 'Sinkron sekarang') + '</button><button class="btn" id="acOut">Keluar</button></div>' +
           (g.any && jget(K_SKIP, {})[user.id] ? '<p class="muted">Data tanpa akun (' + guestText(g) + ') masih ada di HP ini. <button class="btn" id="acShow">Lihat pilihan</button></p>' : '') +
-          '<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="acDel" ' + RED + '>Hapus data Maktabah…</button><button class="btn" id="acAcc">Minta hapus akun…</button></div>';
+          '<hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="acDel" ' + RED + '>Hapus data Maktabah…</button><button class="btn" id="acAcc">Minta hapus akun…</button></div>' +
+          '<p class="muted">Data yang tersinkron bisa dilihat admin dan pengajar MAHAS.</p>' + LINKS;
       }
     }
     if (!view && window.MaktabahPWA) h += window.MaktabahPWA.hint(); // [pwa]
@@ -393,20 +442,40 @@
     function on(id, fn) { var e = B.querySelector('#' + id); if (e) e.onclick = fn; return e; }
     var f = B.querySelector('#acF');
     if (f) {
-      var go = async function (signup) {
-        var e = B.querySelector('#acE').value.trim(), p = B.querySelector('#acP').value;
-        if (!e || p.length < 6) { toast('Isi email dan kata sandi minimal 6 karakter'); return; }
-        if (!online()) { toast('Butuh koneksi internet'); return; }
-        try {
-          var r = signup ? await sb.auth.signUp({ email: e, password: p }) : await sb.auth.signInWithPassword({ email: e, password: p });
-          if (r.error) { toast(signup ? 'Pendaftaran gagal: ' + r.error.message : 'Gagal masuk: email atau kata sandi salah'); return; }
-          if (signup && !r.data.session) { toast('Akun dibuat. Cek email untuk konfirmasi, lalu masuk.'); return; }
-        } catch (x) { toast('Tidak dapat terhubung ke server'); }
+      var E = B.querySelector('#acE'), P = B.querySelector('#acP'), M = B.querySelector('#acMsg'), up = view === 'up';
+      var say = function (t, again) {
+        M.innerHTML = t ? '<div class="ref" style="margin:0">' + esc(t) + (again ? '<div style="margin-top:8px"><button class="btn" id="acAgain" type="button">Kirim ulang email konfirmasi</button></div>' : '') + '</div>' : '';
+        on('acAgain', function () { send(function () { return sb.auth.resend({ type: 'signup', email: E.value.trim() }); }, function () { say('Email konfirmasi dikirim ulang. Periksa juga folder Spam.'); }); });
       };
-      f.onsubmit = function (ev) { ev.preventDefault(); go(false); };
-      on('acUp', function () { if (f.reportValidity()) go(true); });
+      // Tombol dikunci selama menunggu server agar ketukan ganda tidak mengirim dua kali.
+      var send = async function (ask, done) {
+        if (!online()) { say('Anda sedang offline. Sambungkan ke internet, lalu coba lagi.'); return; }
+        var bs = Array.from(f.querySelectorAll('button')), r;
+        typed = E.value.trim(); bs.forEach(function (b) { b.disabled = true; }); say('Menghubungi server…');
+        try { r = await ask(); } catch (x) { r = { error: {} }; }
+        bs.forEach(function (b) { b.disabled = false; });
+        if (r.error) say(authMsg(r.error), r.error.code === 'email_not_confirmed'); else { say(''); done(r.data); }
+      };
+      f.onsubmit = function (ev) {
+        ev.preventDefault();
+        var c = { email: E.value.trim(), password: P.value };
+        send(function () { return up ? sb.auth.signUp(c) : sb.auth.signInWithPassword(c); }, function (d) {
+          if (d.session) { typed = ''; return; } // dialog digambar ulang oleh onAuthStateChange
+          // Jika konfirmasi email aktif, server sengaja tidak memberi tahu bahwa sebuah email sudah terdaftar.
+          P.value = ''; say('Periksa email Anda. Jika email ini belum punya akun, tautan konfirmasinya sudah dikirim: buka tautan itu, lalu masuk di sini. Jika tidak ada email yang datang, email ini mungkin sudah terdaftar, termasuk di portal MAHAS. Coba masuk atau atur ulang kata sandinya.');
+        });
+      };
+      var go = function (v) { typed = E.value.trim(); render(v); B.querySelector('#acH').focus(); };
+      on('acUp', function () { go('up'); });
+      on('acLupa', function () { go('lupa'); });
+      on('acEye', function () {
+        var show = P.type === 'password';
+        P.type = show ? 'text' : 'password';
+        this.textContent = show ? 'Sembunyikan' : 'Tampilkan';
+        this.setAttribute('aria-pressed', show); this.setAttribute('aria-label', this.textContent + ' kata sandi');
+      });
     }
-    on('acBack', function () { render(''); });
+    on('acBack', function () { render(''); var h = B.querySelector('#acH'); if (h) h.focus(); });
     on('acSync', function () { tries = 0; sync(true); });
     on('acOut', async function () {
       if (queue(user.id).length) { render('out'); return; }

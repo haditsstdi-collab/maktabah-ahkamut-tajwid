@@ -127,6 +127,13 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
 - Data tamu (dibuat tanpa akun) **tidak** otomatis masuk ke akun: dialog Akun menawarkannya, dan
   digabung (union) hanya jika pengguna setuju, satu kali saja.
 - Hapus data Maktabah: tombol di dialog Akun menghapus baris milik sendiri di ketiga tabel lewat RLS.
+- Dialog masuk (`guestView()`): halaman `''` masuk, `'up'` daftar, `'lupa'`. Pesan galat hanya dari `authMsg()` menurut
+  kode Supabase; teks asli server tidak boleh tampil. Dialog mendukung konfirmasi email aktif maupun mati
+  (26 Des 2026: mati). Akun baru minimal 8 karakter, sama dengan portal.
+- Lupa kata sandi membuka `https://mahas.web.id/forgot-password`, bukan `resetPasswordForEmail()` dari aplikasi: tautan
+  reset hanya berlaku di browser yang memintanya. Site URL Supabase milik portal, jangan diubah.
+- `docs/privacy-policy.html` harus tetap menyebut bahwa admin dan pengajar MAHAS bisa melihat data yang tersinkron. Bagian
+  Indonesia dan Inggris diubah bersamaan, beserta tanggal berlakunya.
 - Hapus akun (keputusan pemilik, 26 Des 2026): lewat permintaan email ke admin dari dialog Akun, karena
   menghapus `auth.users` ikut menghapus profil, pendaftaran, nilai, dan E-Syahadah MAHAS. Fungsi
   `delete_my_account()` masih ada di database tetapi **tidak boleh dipanggil aplikasi**. Admin perlu
@@ -226,5 +233,6 @@ Satu fase per persetujuan pemilik, dikerjakan lokal **tanpa push/deploy/rilis** 
 1. Keamanan akun dan isolasi progres (`www/js/sync.js`, dialog Akun, halaman hapus akun): **selesai**.
 2. Kuis dan pencarian Arab (`www/index.html`): **selesai**.
 3. Kenyamanan membaca (`www/index.html`, `css/native.css`, `js/native.js`): **selesai**.
-4. Bantuan akun dan kebijakan privasi.
+4. Bantuan akun dan kebijakan privasi (`www/js/sync.js`, `docs/*.html`): **selesai**. Usulan perubahan Supabase hanya ditulis,
+   tidak dijalankan, dan tidak disimpan di repo ini.
 5. Luring, aksesibilitas, dan persiapan rilis.

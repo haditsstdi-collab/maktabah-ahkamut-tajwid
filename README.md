@@ -101,8 +101,9 @@ Mengaktifkan, cukup sekali:
 Setelah itu setiap push ke `main` menerbitkan ulang situs. HP yang sudah memasang aplikasi mengunduh versi
 baru di latar belakang saat dibuka dengan internet, dan biasanya menampilkannya pada pembukaan berikutnya.
 
-Jika akun Supabase dipakai, isi **Site URL** di Supabase (**Authentication → URL Configuration**) dengan alamat
-di atas, supaya tautan konfirmasi email membuka aplikasi.
+Proyek Supabase-nya dipakai bersama portal MAHAS. Jangan mengganti **Site URL** di Supabase (**Authentication →
+URL Configuration**) dengan alamat di atas: tautan konfirmasi dan atur ulang kata sandi portal bergantung padanya.
+Dari aplikasi, "Lupa kata sandi?" membuka `https://mahas.web.id/forgot-password`.
 
 ## 8. Memasang di iPhone (Safari)
 
