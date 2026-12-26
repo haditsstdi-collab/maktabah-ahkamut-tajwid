@@ -63,6 +63,11 @@ capacitor.config.json       appId com.maktabah.ahkamuttajwid (permanen di Play S
 - Routing hash: `#beranda`, `#<matan>-<n>`. `route()` pada `hashchange`; `go(id,n)` mengubah hash.
 - Render: `render()` → `renderTabs()`, `renderSide()`, lalu `home()` atau `baitView()`. Teks dinamis
   wajib lewat `esc()` / `rich()` / `paras()`.
+- Aksesibilitas: `#view` tidak memakai `aria-live`. Setelah pindah halaman, `fokusJudul()` memindahkan fokus ke `h1` hanya jika
+  tombol yang ditekan sudah hilang. Laci HP yang tertutup `visibility:hidden`. Teks emas memakai `--gold-t` (kontras 4,5:1),
+  sedangkan `--gold` hanya untuk garis dan latar. Area sentuh 44px diatur di `native.css` bagian 3.
+- Status luring (`js/pwa.js`, hanya web HTTPS): "siap" baru tampil setelah `sw.js` memeriksa semua `FILES` ada di cache.
+  Versi baru hanya diberitahukan, tidak pernah memuat ulang sendiri (kuis berjalan hanya di memori).
 - Mind map: `mindmap(tree,narrow)` membuat SVG; lebar teks diukur dengan `<canvas>` memakai nama
   font yang sama, jadi font lokal harus termuat (`document.fonts.ready` memicu render ulang).
 - Satu `<dialog id="dlg">` lewat `openDlg(title,html)` untuk Pustaka, Kuis, Pilih Bait, Lembar
@@ -159,6 +164,8 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
 - Capacitor 9.2 (`@capacitor/core`, `cli`, `android`, `app`). Butuh Node.js ≥ 24.
 - `android/variables.gradle` bawaan Capacitor 9: `minSdkVersion 26`, `compileSdkVersion 37`,
   `targetSdkVersion 37`. Target yang diminta pemilik: **targetSdk 36** (keputusan di Fase 2).
+- Cadangan otomatis Google dimatikan untuk semua data aplikasi (`res/xml/backup_rules.xml`, `data_extraction_rules.xml`)
+  agar sesi masuk dan progres tidak tersalin ke cloud. Pemindahan langsung ke HP baru (Android 12+) tetap boleh.
 - Edge-to-edge: `viewport-fit=cover` + `env(safe-area-inset-*)` di `css/native.css`. Plugin inti
   `SystemBars` (bawaan Capacitor 9) meneruskan inset ke WebView ≥ 140, dan memberi padding native
   untuk WebView lama.
@@ -222,7 +229,7 @@ Satu fase per giliran; tunggu konfirmasi pemilik sebelum fase berikutnya.
 2. Service Worker offline-first dan perbaikan UI kecil: **selesai**. Pengguna web
    menerima versi baru hanya jika `VERSION` di `sw.js` berubah; `scripts/site.mjs` mengisinya otomatis. Berkas baru di `www/` harus
    ditambahkan ke `FILES`. Satu berkas `FILES` yang 404 membatalkan pembaruan (versi lama tetap dipakai).
-   Versi baru tampil pada pembukaan kedua. Di layar <= 640px `.tools` memakai `display:contents`.
+   Versi baru tampil setelah tombol Muat ulang di Beranda atau pada pembukaan berikutnya. Di layar <= 640px `.tools` memakai `display:contents`.
 3. Deploy web dan dokumentasi: **selesai**. Repo publik (keputusan pemilik), karena GitHub Pages di paket Free
    butuh repo publik. Situs: https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/. Panduan: `README.md` bagian 7-9.
 
@@ -235,4 +242,5 @@ Satu fase per persetujuan pemilik, dikerjakan lokal **tanpa push/deploy/rilis** 
 3. Kenyamanan membaca (`www/index.html`, `css/native.css`, `js/native.js`): **selesai**.
 4. Bantuan akun dan kebijakan privasi (`www/js/sync.js`, `docs/*.html`): **selesai**. Usulan perubahan Supabase hanya ditulis,
    tidak dijalankan, dan tidak disimpan di repo ini.
-5. Luring, aksesibilitas, dan persiapan rilis.
+5. Luring, aksesibilitas, dan persiapan rilis (`js/pwa.js`, `sw.js`, `index.html`, `css/native.css`, `android/`): **selesai**.
+   Uji HP fisik belum dilakukan; daftarnya di `docs/uji-perangkat.md`.

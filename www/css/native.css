@@ -22,13 +22,17 @@ dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-b
   --green:#5fd0a3;--gold:#e2b558;--gold-l:#2b2412;--rose:#f19aac;--rose-l:#2e161b;--amber-l:#2a2312}
 }
 
-/* 3) Layar sentuh (HP/tablet): area sentuh minimal 40px. Desktop dengan mouse tidak berubah. */
+/* 3) Layar sentuh (HP/tablet): area sentuh minimal 44px. Desktop dengan mouse tidak berubah. */
 @media (pointer:coarse){
- .tb,.tab,.chip,.btn,.pickbar .btn,.pk-bab .btn,.pk-grid button{min-height:40px}
+ .tb,.tab,.chip,.btn,.pickbar .btn,.pk-bab .btn,.pk-grid button,.q-row .btn,#q,.pk-row input{min-height:44px}
+ .btn,#dlgX{min-width:44px}
  .tab{display:inline-flex;align-items:center;gap:6px} /* gap: inline-flex membuang spasi antara nama matan dan jumlah bait */
- .toc a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px}
+ .toc a,.toc button{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px}
  .hit{min-height:44px}
  .chips{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+ .logo{min-height:44px;min-width:44px}
+ .pickbar label{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+ .quote .src a,.ref a{display:inline-block;padding:12px 0} /* tautan sumber dan pustaka */
 }
 
 /* 4) Mind map: geser horizontal yang mulus di HP, tanpa ikut menggeser halaman. */
@@ -39,7 +43,7 @@ dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-b
       Baris 1: Bab, logo, nomor bait, Aa, Kuis, ⋯. Baris 2: tab matan.
       Tombol lain muncul di antara keduanya setelah ⋯ diketuk (body.menu). */
 @media (max-width:640px){
- .hd{gap:6px;padding-top:8px;padding-bottom:8px}
+ .hd{gap:6px;padding-top:6px;padding-bottom:6px}
  .tools{display:contents}
  .logo{flex:1 1 0;gap:8px;order:1}
  .logo b{font-size:15px;line-height:1.2}
@@ -56,7 +60,7 @@ dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-b
  .pos b{display:block;font-size:14px}.pos small{font-size:11.5px;color:#a9cbbb}
  body.meet .tools #quizBtn{order:6;flex:1 1 auto;display:none}body.meet.menu .tools #quizBtn{display:block}
  body.meet .logo{display:none}
- .tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px;padding-bottom:8px}
+ .tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px;padding-bottom:6px}
 }
 @media (max-width:350px){body:not(.home) .logo{display:none}}
 /* Layar pendek (HP mendatar): header ikut tergulung agar tidak memakan layar. */

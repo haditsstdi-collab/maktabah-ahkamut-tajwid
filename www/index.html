@@ -26,7 +26,7 @@ LAYOUT: daftar bab & bait di kiri, lembar syarah di tengah; di layar kecil dafta
 :root{color-scheme:light dark;
 --bg:light-dark(#f5f1e6,#0d1613);--paper:light-dark(#fffdf7,#13201c);--paper2:light-dark(#faf6ea,#172722);
 --ink:light-dark(#1d2622,#e7efe9);--mute:light-dark(#5d6a64,#9db1a8);--line:light-dark(#e3dcc8,#263a33);
---green:light-dark(#0b4a37,#5fd0a3);--green-d:#06281f;--gold:light-dark(#a8741a,#e2b558);--gold-l:light-dark(#f6ead0,#2b2412);
+--green:light-dark(#0b4a37,#5fd0a3);--green-d:#06281f;--gold:light-dark(#a8741a,#e2b558);--gold-t:light-dark(#85580f,#e2b558);--gold-l:light-dark(#f6ead0,#2b2412);
 --rose:light-dark(#9f1d35,#f19aac);--rose-l:light-dark(#fbe9ec,#2e161b);--amber-l:light-dark(#fdf3dc,#2a2312);
 --arab-scale:1;--teks-scale:1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -53,7 +53,7 @@ header{position:sticky;top:0;z-index:30;background:var(--green-d);color:#eef7f2;
 .tabs{max-width:1400px;margin:auto;display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto}
 .tab{flex:none;border:1px solid rgba(255,255,255,.16);background:transparent;color:#d9ebe2;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
 .tab[aria-current=true]{background:#e2b558;color:#06281f;border-color:#e2b558}
-.tab small{opacity:.7;font-weight:500}
+.tab small{opacity:.75;font-weight:500}.tab[aria-current=true] small{opacity:1}
 .stripe{height:4px;background:repeating-linear-gradient(90deg,#a8741a 0 14px,#e2b558 14px 18px,#0b4a37 18px 22px)}
 
 /* layout */
@@ -88,7 +88,7 @@ aside{position:sticky;top:120px;max-height:calc(100vh - 136px);display:flex;flex
 .sheet{display:grid;gap:16px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
 .crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--mute)}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--gold-l);color:var(--gold);font-weight:700;font-size:12px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--gold-l);color:var(--gold-t);font-weight:700;font-size:12px}
 .pill.g{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
 h1{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:8px 0 4px;letter-spacing:-.015em;text-wrap:balance}
 h2{font-size:15px;margin:0 0 10px;color:var(--green);display:flex;align-items:center;gap:8px}
@@ -121,13 +121,13 @@ td.ar{font-size:calc(21px * var(--arab-scale));text-align:right;white-space:nowr
 .quote .src{font-size:12.5px;margin-top:6px;color:var(--mute)}
 .syk .dh-note{color:var(--mute);font-size:.9em;margin:0 0 8px}.syk-i{border-top:1px dashed var(--line);padding:12px 0 4px}.syk-i h3{margin:0 0 6px;font-size:15.5px;color:var(--green)}.syk-v{background:var(--paper2);border-left:3px solid var(--gold);border-radius:8px;padding:8px 12px;font-size:13.5px;margin:6px 0 4px;color:var(--ink)}
 .pickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--gold-l);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:12px;padding:8px 12px;margin-top:12px;font-size:13.5px}.pickbar label{display:flex;gap:6px;align-items:center;cursor:pointer}.pickbar .btn{min-height:32px;padding:4px 10px;font-size:13px}
-.pk-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.pk-top label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px}.pk-row{display:flex;gap:6px}.pk-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper2);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit}.pk-bab{margin:12px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}.pk-bab b{font-size:14px}.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.pk-grid button{min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper2);color:var(--ink);font-weight:700;cursor:pointer;position:relative}.pk-grid button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1d1606}.pk-grid button.cur{outline:2px solid var(--green);outline-offset:1px}.pk-foot{position:sticky;bottom:-18px;margin-bottom:-18px;padding-bottom:18px;background:var(--paper);z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.pk-sheet .item{border-top:1px solid var(--line);padding:10px 0}.pk-sheet .ar{font-size:calc(20px*var(--arab-scale,1));line-height:1.9}.chip.pk{box-shadow:inset 0 -3px 0 var(--gold)}
+.pk-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.pk-top label{font-size:13px;font-weight:600;color:var(--mute);display:block;margin-bottom:4px}.pk-row{display:flex;gap:6px}.pk-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper2);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit}.pk-bab{margin:12px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px}.pk-bab b{font-size:14px}.pk-bab .btn{min-height:30px}.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.pk-grid button{min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--paper2);color:var(--ink);font-weight:700;cursor:pointer;position:relative}.pk-grid button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1d1606}.pk-grid button.cur{outline:2px solid var(--green);outline-offset:1px}.pk-foot{position:sticky;bottom:-18px;margin-bottom:-18px;padding-bottom:18px;background:var(--paper);z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.pk-sheet .item{border-top:1px solid var(--line);padding:10px 0}.pk-sheet .ar{font-size:calc(20px*var(--arab-scale,1));line-height:1.9}.chip.pk{box-shadow:inset 0 -3px 0 var(--gold)}
 @media(max-width:560px){.pk-top{grid-template-columns:1fr}}
 .lafzh .dh-note{color:var(--mute,#6b6b6b);font-size:.92em;margin:0 0 10px}.dh-row{display:grid;grid-template-columns:minmax(110px,30%) 1fr;gap:12px;padding:10px 0;border-top:1px dashed color-mix(in srgb,var(--gold) 35%,transparent)}.dh-row .ar{font-size:1.25em;line-height:1.7;text-align:right}.dh-row .src{font-size:.85em;color:var(--mute,#6b6b6b);margin-top:4px}@media(max-width:560px){.dh-row{grid-template-columns:1fr}}
 .tahqiq{background:var(--gold-l);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:14px;padding:14px 16px}
 .ex{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px;background:var(--paper2)}
 .ex .ar{font-size:calc(24px * var(--arab-scale));text-align:right;color:var(--ink)}
-.ex .ar mark{background:var(--gold-l);color:var(--gold);border-radius:6px;padding:0 4px;box-shadow:inset 0 -2px 0 var(--gold)}
+.ex .ar mark{background:var(--gold-l);color:var(--gold-t);border-radius:6px;padding:0 4px;box-shadow:inset 0 -2px 0 var(--gold)}
 .ex .m{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .ex .m b{color:var(--green)}
 .lahn{background:var(--rose-l);border:1px solid color-mix(in srgb,var(--rose) 30%,transparent);border-radius:14px;padding:14px 16px;color:var(--ink)}
@@ -208,36 +208,41 @@ h2 .lp{margin-left:auto;min-height:36px;padding:4px 12px;color:var(--ink)}
 @media (max-width:980px){
  body.meet aside{display:flex} /* Mode Meet di HP: tombol Bab tetap membuka laci */
  main{grid-template-columns:minmax(0,1fr)}
- aside{position:fixed;inset:0 auto 0 0;width:min(340px,88vw);top:0;max-height:none;border-radius:0 16px 16px 0;z-index:50;transform:translateX(-105%);transition:transform .25s}
- body.drawer aside{transform:none}
+ aside{position:fixed;inset:0 auto 0 0;width:min(340px,88vw);top:0;max-height:none;border-radius:0 16px 16px 0;z-index:50;transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s} /* laci tertutup tidak ikut terbaca atau terfokus */
+ body.drawer aside{transform:none;visibility:visible;transition:transform .25s}
  body.drawer::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
  .drawer-btn{display:inline-block}
  .hero{grid-template-columns:1fr}
 }
 @media (max-width:640px){
  .bait{grid-template-columns:1fr;gap:2px}
- .bait .sep{display:block;text-align:center;color:var(--gold);font-size:14px;line-height:1}
+ .bait .sep{display:block;text-align:center;color:var(--gold-t);font-size:14px;line-height:1}
  .grid2{grid-template-columns:1fr}
  .logo small{display:none}
  td.ar{white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.skip{position:fixed;left:16px;top:-80px;z-index:70;background:var(--paper);color:var(--ink);border:2px solid var(--gold);border-radius:10px;padding:10px 16px;font-weight:650}
+.skip:focus{top:calc(10px + env(safe-area-inset-top))}
+#view:focus,#view h1:focus{outline:0}
+.pwa-st:empty{display:none}.pwa-st{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13.5px;color:var(--mute)}.pwa-st .btn{min-height:44px}
 </style>
 <link rel="stylesheet" href="css/native.css">
 </head>
 <body>
+<button class="skip" id="skip">Langsung ke isi</button>
 <header>
  <div class="hd">
-  <button class="tb drawer-btn" id="drawerBtn" aria-label="Buka daftar bab">☰ Bab</button>
-  <a class="logo" href="#beranda" aria-label="Beranda Maktabah Ahkamut Tajwid">
-   <span class="seal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06281f" stroke-width="2.2"><path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/></svg></span>
+  <button class="tb drawer-btn" id="drawerBtn" aria-label="Bab: buka daftar bab" aria-controls="side" aria-expanded="false">☰ Bab</button>
+  <a class="logo" href="#beranda">
+   <span class="seal"><svg role="img" aria-label="Beranda" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06281f" stroke-width="2.2"><path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1zM20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/></svg></span>
    <span><b>Maktabah Ahkamut Tajwid</b><small>Syarah per bait & mind map 4 matan tajwid</small></span>
   </a>
   <span class="pos" id="posT"></span>
   <div class="tools">
-   <button class="tb" id="fDec" aria-label="Perkecil huruf Arab">A−</button>
-   <button class="tb" id="fInc" aria-label="Perbesar huruf Arab">A+</button>
-   <button class="tb" id="dispBtn" aria-label="Tampilan: ukuran huruf, tema, dan mode ringkas" title="Tampilan">Aa</button>
+   <button class="tb" id="fDec" aria-label="A− perkecil huruf Arab">A−</button>
+   <button class="tb" id="fInc" aria-label="A+ perbesar huruf Arab">A+</button>
+   <button class="tb" id="dispBtn" aria-label="Aa: ukuran huruf, tema, dan mode ringkas" title="Tampilan">Aa</button>
    <button class="tb more-btn" id="moreBtn" aria-label="Alat lainnya" aria-expanded="false">⋯</button>
    <button class="tb" id="pickBtn" aria-label="Pilih bait">Pilih Bait</button>
    <button class="tb" id="libBtn">Pustaka</button>
@@ -259,7 +264,7 @@ h2 .lp{margin-left:auto;min-height:36px;padding:4px 12px;color:var(--ink)}
   </div>
   <div class="side-b" id="sideList"></div>
  </aside>
- <section id="view" class="sheet" aria-live="polite"></section>
+ <section id="view" class="sheet" tabindex="-1"></section>
 </main>
 <button id="secBtn" hidden aria-haspopup="dialog"></button>
 
@@ -309,7 +314,7 @@ const cv=document.createElement('canvas').getContext('2d');
 const isAr=t=>/[؀-ۿ]/.test(t)&&!/[A-Za-z]/.test(t);
 function wrap(t,max){const w=String(t).split(/\s+/),L=[];let cur='';for(const x of w){if((cur+' '+x).trim().length>max&&cur){L.push(cur);cur=x}else cur=(cur+' '+x).trim()}if(cur)L.push(cur);return L}
 function measure(line,root){const a=isAr(line);cv.font=(a?'700 ':'600 ')+(root?(a?20:15):(a?17:13))+'px '+(a?"'Scheherazade New',Amiri,serif":'Inter,sans-serif');return cv.measureText(line).width}
-const PAL=[['#0b4a37','#e4f3ec'],['#a8741a','#fbefd5'],['#9f1d35','#fbe6ea'],['#1d5b8f','#e3eef8'],['#5b3e96','#eee8f8'],['#2f6f3e','#e6f3e3'],['#8a4b14','#f7eadc'],['#256d78','#e0f1f3']];
+const PAL=[['#0b4a37','#e4f3ec'],['#85580f','#fbefd5'],['#9f1d35','#fbe6ea'],['#1d5b8f','#e3eef8'],['#5b3e96','#eee8f8'],['#2f6f3e','#e6f3e3'],['#8a4b14','#f7eadc'],['#256d78','#e0f1f3']];
 function prep(node,depth,root){const max=depth===0?22:depth===1?26:30;const lines=wrap(node.t,max);const lh=depth===0?26:(lines.some(isAr)?24:18);
  node._l=lines;node._lh=lh;node._w=Math.max(...lines.map(l=>measure(l,depth===0)))+(depth===0?34:22);node._h=lines.length*lh+(depth===0?18:12);node._d=depth;
  (node.c||[]).forEach(ch=>prep(ch,depth+1));
@@ -375,9 +380,8 @@ function renderHits(box,m){const R=search(m,st.q),n=R.hits.length,k=R.near.lengt
  $('#qInfo').textContent=!R.q?'Ketik nomor, huruf Arab, atau arti':R.num!=null&&!n?`Nomor bait 1–${m.baits.length}`:R.num!=null?'Bait ditemukan':n+' hasil'+(k?` · ${k} mirip`:'');
  box.innerHTML=(n?R.hits.map(hitHtml).join(''):`<div class="empty">${!R.q?'Harakat saja belum bisa dicari. Tambahkan hurufnya.':R.num!=null?`${esc(m.short)} memuat bait 1–${m.baits.length}.`:`Tidak ada bait di ${esc(m.short)} yang cocok dengan “${esc(st.q.trim())}”.`+(k?'':' Coba kata yang lebih pendek, atau cari di matan lain.')}</div>`)
   +(k?`<details class="near" ${n?'':'open'}><summary>${k} hasil mirip (beda hamzah)</summary><p class="muted">Penulisan hamzahnya berbeda dari yang Anda ketik, jadi maknanya bisa berbeda.</p>${R.near.map(hitHtml).join('')}</details>`:'');
- box.querySelectorAll('.hit').forEach(x=>x.onclick=()=>{const no=+x.dataset.n;if(document.body.classList.contains('drawer')){document.body.classList.remove('drawer');st.focus=true;if(no===st.n)focusBait()}go(m.id,no)})}
+ box.querySelectorAll('.hit').forEach(x=>x.onclick=()=>{const no=+x.dataset.n;if(document.body.classList.contains('drawer')){document.body.classList.remove('drawer');if(no===st.n)fokusJudul()}go(m.id,no)})}
 // Setelah hasil dipilih di laci, fokus pindah ke bait yang dibuka agar pembaca layar dan keyboard tidak tersesat.
-function focusBait(){st.focus=false;const h=$('#s-bait h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 function clearQ(){st.q='';$('#q').value='';renderSide();$('#q').focus()}
 function renderSide(){const box=$('#sideList');const m=DATA[st.matan];
  if(!m){box.innerHTML=`<div class="empty">Pilih matan di bagian atas untuk melihat daftar bab dan baitnya.</div>`;$('#progT').textContent='';$('#progB').style.width=0;return}
@@ -402,12 +406,12 @@ function lanjutKartu(){const p=posisi(),K=ORDER.map(o=>DATA[o.id]).filter(m=>m&&
  ${K.length?`<div class="nav" style="margin:0;flex-basis:100%"><span class="muted">★ Bait pilihan:</span>${K.map(m=>`<button class="btn" data-lj="${m.id}">${esc(m.short)} (${picks(m.id).length})</button>`).join('')}</div>`:''}</div>`}
 function home(){st.shown=null;const tot=ORDER.reduce((a,o)=>a+(DATA[o.id]?DATA[o.id].baits.length:0),0);
  const kecil=window.innerWidth<700;
- $('#view').innerHTML=lanjutKartu()+`<div class="card hero"><div><span class="pill">Riwayat Hafsh 'an 'Ashim · Thariq asy-Syathibiyyah</span>
+ $('#view').innerHTML=lanjutKartu()+MaktabahPWA.status()/* [pwa] */+`<div class="card hero"><div><span class="pill">Riwayat Hafsh 'an 'Ashim · Thariq asy-Syathibiyyah</span>
  <h1>Syarah per bait empat matan tajwid, lengkap dengan mind map</h1>
  <p>Setiap bait disajikan dengan teks berharakat, terjemah, mufradat, syarah yang merujuk kitab-kitab syarah, nukilan Arab beserta tautan sumbernya di Maktabah Syamilah, tahqiq, contoh ayat, catatan lahn, dan peta pikiran.</p>
  <div class="stats"><div><b>${tot}</b>bait tersyarah</div><div><b>${ORDER.reduce((a,o)=>a+o.bait,0)}</b>total bait 4 matan</div><div><b>${ORDER.filter(o=>DATA[o.id]).length}/4</b>matan tersedia</div></div>
  <p class="muted">Progres dihitung per entri: ${tot} entri, termasuk 2 entri tambahan Al-Jazariyyah dan 15 entri tambahan As-Salsabil.</p></div>
- <div class="mm-wrap mm-fit" tabindex="0" style="max-height:none;background:var(--paper)">${mindmap({t:'Empat Matan Tajwid',c:ORDER.map(o=>({t:o.short,c:[{t:o.ar},{t:o.bait+' bait'}]}))},kecil)}</div></div>
+ <div class="mm-wrap mm-fit" tabindex="0" role="region" aria-label="Peta empat matan" style="max-height:none;background:var(--paper)">${mindmap({t:'Empat Matan Tajwid',c:ORDER.map(o=>({t:o.short,c:[{t:o.ar},{t:o.bait+' bait'}]}))},kecil)}</div></div>
  ${MaktabahPWA.hint()/* [pwa] */}
  <div class="mats">${ORDER.map(o=>{const m=DATA[o.id];return `<button class="mat ${m?'':'soon'}" data-m="${o.id}"><span class="ar">${o.ar}</span><b>${o.short}</b><span class="meta">${esc(o.author)} · ${o.bait} bait</span>
  ${m?`<span class="prog"><span class="bar"><i style="width:${100*totalDone(o.id)/m.baits.length}%"></i></span>${totalDone(o.id)}/${m.baits.length}</span>`:'<span class="pill">Segera hadir</span>'}</button>`}).join('')}</div>`;
@@ -435,10 +439,10 @@ function gambarBait(){const m=DATA[st.matan];const b=m.baits.find(x=>x.n===st.n)
  sec.push(`<nav class="toc" aria-label="Bagian"><button id="briefBtn" aria-pressed="${!!UI.ringkas}">Ringkas</button>${SEC.filter(([h])=>{const M={'s-dh':b.dhabth&&b.dhabth.length,'s-muf':b.mufradat&&b.mufradat.length,'s-nuk':b.nukilan&&b.nukilan.length,'s-thq':b.tahqiq,'s-sy':b.syaikh,'s-ex':b.contoh&&b.contoh.length,'s-lahn':b.lahn};return !(h in M)||!!M[h]}).map(([h,t])=>`<a href="#${st.matan}-${b.n}" data-to="${h}">${t}</a>`).join('')}</nav>`);
  sec.push(`<div class="card" id="s-mm"><h2><span class="n">${++no}</span>Mind map</h2><div class="mm-tools"><button class="btn ${st.mmMode==='bait'?'on':''}" data-mm="bait">Bait ini</button>${bab.mindmap?`<button class="btn ${st.mmMode==='bab'?'on':''}" data-mm="bab">Seluruh bab: ${esc(bab.title)}</button>`:''}<button class="btn" id="mmView">${st.outline?'Tampilkan peta':'Tampilkan sebagai daftar'}</button></div>${st.outline?`<div class="card" style="padding:12px 16px;background:var(--paper2)">${outline(mm)}</div>`:`<div class="mm-tools"><button class="btn" data-z="-1" aria-label="Perkecil peta">−</button><button class="btn" data-z="1" aria-label="Perbesar peta">+</button><button class="btn" data-z="0" id="mmFit"></button></div><div class="mm-wrap" id="mmWrap" tabindex="0" role="region" aria-label="Peta, geser untuk melihat semua cabang">${mindmap(mm,narrow)}</div><p class="muted" style="margin:6px 2px 0">Geser peta untuk melihat cabang yang tersembunyi.</p>`}</div>`);
  if(b.dhabth&&b.dhabth.length)sec.push(`<div class="card lafzh" id="s-dh"><h2><span class="n" style="background:var(--gold)">ض</span>Tahqiq lafzh & perbedaan naskah</h2><p class="dh-note">${m.dhNote||'Teks bait mengikuti dhabth <i>al-Ihkam</i>. Di bawah ini variasi bacaan, i&#39;rab, dan perbedaan naskah yang tercatat pada syarah-syarah Tuhfah.'}</p>${b.dhabth.map(d=>`<div class="dh-row"><div class="ar">${esc(d.l)}</div><div><div>${rich(d.k)}</div><div class="src">— ${esc(d.s)}</div></div></div>`).join('')}</div>`);
- if(b.mufradat&&b.mufradat.length)sec.push(`<div class="card" id="s-muf"><h2><span class="n">${++no}</span>Mufradat (kosakata kunci)</h2><div style="overflow-x:auto"><table><thead><tr><th style="text-align:right">Lafaz</th><th>Makna</th><th>Keterangan</th></tr></thead><tbody>${b.mufradat.map(r=>`<tr><td class="ar">${esc(r[0])}</td><td>${rich(r[1])}</td><td>${rich(r[2]||'')}</td></tr>`).join('')}</tbody></table></div></div>`);
+ if(b.mufradat&&b.mufradat.length)sec.push(`<div class="card" id="s-muf"><h2><span class="n">${++no}</span>Mufradat (kosakata kunci)</h2><div style="overflow-x:auto" tabindex="0" role="region" aria-label="Tabel mufradat"><table><thead><tr><th style="text-align:right">Lafaz</th><th>Makna</th><th>Keterangan</th></tr></thead><tbody>${b.mufradat.map(r=>`<tr><td class="ar">${esc(r[0])}</td><td>${rich(r[1])}</td><td>${rich(r[2]||'')}</td></tr>`).join('')}</tbody></table></div></div>`);
  sec.push(`<div class="card prose" id="s-syr"><h2><span class="n">${++no}</span>Syarah</h2>${paras(b.syarah)}</div>`);
  if(b.nukilan&&b.nukilan.length)sec.push(`<div class="card" id="s-nuk"><h2><span class="n">${++no}</span>Nukilan kitab syarah & rujukan</h2>${b.nukilan.map(q=>`<div class="quote"><div class="ar">${esc(q.ar)}</div><div class="tr">${rich(q.id)}</div><div class="src">— ${esc(q.kitab)}${q.url?` · <a href="${esc(q.url)}" target="_blank" rel="noopener">buka di Maktabah Syamilah${q.hal?' ('+esc(q.hal)+')':''}</a>`:(q.hal?' · '+esc(q.hal):'')}</div></div>`).join('')}</div>`);
- if(b.tahqiq)sec.push(`<div class="tahqiq prose" id="s-thq"><h2 style="color:var(--gold)"><span class="n" style="background:var(--gold)">${++no}</span>Tahqiq, faedah & khilaf</h2>${paras(b.tahqiq)}</div>`);
+ if(b.tahqiq)sec.push(`<div class="tahqiq prose" id="s-thq"><h2 style="color:var(--gold-t)"><span class="n" style="background:var(--gold)">${++no}</span>Tahqiq, faedah & khilaf</h2>${paras(b.tahqiq)}</div>`);
  if(b.syaikh)sec.push(`<div class="card syk" id="s-sy"><h2><span class="n" style="background:var(--green-d,#06281f)">ش</span>Faidah daurah Syaikh Abdul Hamid</h2><p class="dh-note">${esc(b.syaikh.src)}</p>${b.syaikh.f.map(f=>`<div class="syk-i"><h3>${esc(f.t)}</h3>${paras(f.k)}${f.v?`<div class="syk-v"><b>Verifikasi:</b> ${rich(f.v)}</div>`:''}</div>`).join('')}</div>`);
  if(b.contoh&&b.contoh.length)sec.push(`<div class="card" id="s-ex"><h2><span class="n">${++no}</span>Contoh ayat</h2>${b.contoh.map(e=>{let a=esc(e.ayat);if(e.hl)a=a.split(esc(e.hl)).join(`<mark>${esc(e.hl)}</mark>`);return `<div class="ex"><div class="ar">${a}</div><div class="m"><span>${rich(e.ket||'')}</span><b>${esc(e.surah)}</b></div></div>`}).join('')}</div>`);
  if(b.lahn)sec.push(`<div class="lahn prose" id="s-lahn"><h2><span class="n" style="background:var(--rose)">${++no}</span>Waspada lahn</h2>${paras(b.lahn)}</div>`);
@@ -455,7 +459,7 @@ function gambarBait(){const m=DATA[st.matan];const b=m.baits.find(x=>x.n===st.n)
  $('#briefBtn').onclick=()=>{UI.ringkas=!UI.ringkas;simpanUI();toast(UI.ringkas?'Ringkas: bait, terjemah, dan syarah. Bagian lain bisa dibuka.':'Lengkap: semua bagian tampil');baitView()};
  petaSkala();document.querySelectorAll('[data-z]').forEach(x=>x.onclick=()=>{const z=+x.dataset.z;st.mz=z?Math.min(2,Math.max(.3,+(petaNilai()+z*.2).toFixed(2))):st.mz==='muat'?1:'muat';petaSkala()});
  lipat();if(!narrow)petaTengah();
- quizBar();if(st.focus)focusBait();
+ quizBar();
  document.querySelectorAll('[data-to]').forEach(a=>a.onclick=e=>{e.preventDefault();keBagian(a.dataset.to)});
 }
 // Peta: st.mz = skala, atau 'muat' agar seluruh peta terlihat.
@@ -482,14 +486,17 @@ let ct;window.addEventListener('scroll',()=>{if(!ct)ct=setTimeout(()=>{ct=0;cata
 $('#secBtn').onclick=()=>{const k=bagianKini();openDlg('Bagian bait '+st.n,`<div class="sec-l">${adaBagian().map(([id,t])=>`<button class="btn ${id===k?'on':''}" ${id===k?'aria-current="true"':''} data-s="${id}">${id==='s-bait'?'↑ Kembali ke bait':t}</button>`).join('')}</div>`);
  $('#dlgB').querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{dlg.close();keBagian(x.dataset.s)})};
 async function salin(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){openDlg('Salin manual',`<p style="margin-top:0">Salin otomatis tidak diizinkan di perangkat ini. Tekan lama teks di bawah, pilih semua, lalu salin.</p><textarea class="salin" dir="auto" readonly>${esc(t)}</textarea>`);const a=$('.salin');a.focus();a.select()}}
-function render(){document.body.classList.toggle('home',!st.matan);renderTabs();renderSide();if(!st.matan)home();else baitView();
+function render(){document.body.classList.toggle('home',!st.matan);document.title=(st.matan?'Bait '+st.n+' · '+DATA[st.matan].short+' · ':'')+'Maktabah Ahkamut Tajwid';renderTabs();renderSide();if(!st.matan)home();else baitView();
  const m=DATA[st.matan];$('#posT').innerHTML=m?`<b>Bait ${st.n}</b><small>dari ${m.baits.length}</small>`:'';
  document.documentElement.style.scrollPaddingTop=tinggiHd()+12+'px';tandaiArab(document);catat()}
+// Halaman berganti: tombol yang tadi ditekan sudah tidak ada, jadi fokus pindah ke judul agar pembaca layar membacanya.
+function fokusJudul(){const a=document.activeElement,e=$('#view h1');if(!st.siap||!e||dlg.open||a&&a!==document.body&&!(a.closest('#side')&&getComputedStyle($('#side')).position==='fixed'))return;/* di desktop fokus tetap di daftar hasil cari */e.tabIndex=-1;e.focus({preventScroll:true})}
 function route(){const h=location.hash.slice(1);const mt=h.match(/^([a-z]+)-(\d+)$/);
- if(mt&&DATA[mt[1]]){const ch=st.matan!==mt[1]||st.n!==+mt[2];st.matan=mt[1];st.n=+mt[2];render();if(ch)window.scrollTo({top:0});if(st.ke){const s=st.ke;st.ke='';if(s!=='s-bait')keBagian(s,true)}}
+ if(mt&&DATA[mt[1]]){const ch=st.matan!==mt[1]||st.n!==+mt[2];st.matan=mt[1];st.n=+mt[2];render();if(ch){window.scrollTo({top:0});fokusJudul()}if(st.ke){const s=st.ke;st.ke='';if(s!=='s-bait')keBagian(s,true)}}
  else if(DATA[h]){go(h,store.get('mat_last_'+h,1))}
- else{const dari=st.matan;st.matan=null;render();if(dari)window.scrollTo({top:0})}}
+ else{const dari=st.matan;st.matan=null;render();if(dari){window.scrollTo({top:0});fokusJudul()}}}
 window.addEventListener('hashchange',route);
+$('#skip').onclick=()=>{$('#view').focus();window.scrollTo({top:0})};
 /* [sync] data dari server sudah digabung ke localStorage: muat ulang progres & tampilan */
 window.addEventListener('maktabah:sync',e=>{done=store.get('mat_done_v2',{});if(e.detail&&e.detail.owner&&dlg._pk)dlg.close();/* daftar pilihan milik akun sebelumnya */render()});
 
@@ -504,7 +511,7 @@ function setTeks(v){UI.teks=bulat(v,.8,1.5);simpanUI();tahan(applyScale)}
 $('#fDec').onclick=()=>setArab(scale-.1);
 $('#fInc').onclick=()=>setArab(scale+.1);
 function tampilan(fokus){const b=(DATA[st.matan]||DATA[ORDER.find(o=>DATA[o.id]).id]).baits[0],meet=document.body.classList.contains('meet');
- const ukur=(l,k,v,lo,hi)=>`<div class="tp-row"><b>${l}</b><div class="tp-st"><button class="btn" data-uk="${k}" data-d="-0.1" aria-label="Perkecil ${l.toLowerCase()}" ${v<=lo?'disabled':''}>A−</button><output>${Math.round(v*100)}%</output><button class="btn" data-uk="${k}" data-d="0.1" aria-label="Perbesar ${l.toLowerCase()}" ${v>=hi?'disabled':''}>A+</button></div></div>`;
+ const ukur=(l,k,v,lo,hi)=>`<div class="tp-row"><b>${l}</b><div class="tp-st"><button class="btn" data-uk="${k}" data-d="-0.1" aria-label="A− perkecil ${l.toLowerCase()}" ${v<=lo?'disabled':''}>A−</button><output>${Math.round(v*100)}%</output><button class="btn" data-uk="${k}" data-d="0.1" aria-label="A+ perbesar ${l.toLowerCase()}" ${v>=hi?'disabled':''}>A+</button></div></div>`;
  const pilih=(l,k,v,O)=>`<fieldset><legend><b>${l}</b></legend>${O.map(([x,t])=>`<button class="btn ${x===v?'on':''}" aria-pressed="${x===v}" data-pl="${k}" data-v="${x}">${t}</button>`).join('')}</fieldset>`;
  openDlg('Tampilan',`<div class="tp"><div class="tp-ex"><p class="ar">${esc(b.s1)}</p><p>${rich(b.terjemah)}</p></div>
  ${ukur('Huruf Arab','arab',scale,.8,1.6)}${ukur('Teks penjelasan','teks',UI.teks,.8,1.5)}
@@ -526,6 +533,7 @@ $('#moreBtn').onclick=()=>menu(!document.body.classList.contains('menu'));
 document.addEventListener('click',e=>{if(!e.target.closest('#moreBtn'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').open&&document.body.classList.contains('menu')){menu(false);$('#moreBtn').focus()}});
 // Fokus ke laci, bukan ke kolom cari, agar keyboard HP tidak langsung muncul.
+new MutationObserver(()=>$('#drawerBtn').setAttribute('aria-expanded',document.body.classList.contains('drawer'))).observe(document.body,{attributes:true,attributeFilter:['class']});
 $('#drawerBtn').onclick=()=>{if(document.body.classList.toggle('drawer'))$('#side').focus({preventScroll:true})};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open&&document.body.classList.contains('drawer')){document.body.classList.remove('drawer');$('#drawerBtn').focus()}});
 document.addEventListener('click',e=>{if(document.body.classList.contains('drawer')&&!e.target.closest('aside')&&!e.target.closest('#drawerBtn'))document.body.classList.remove('drawer')});
@@ -609,12 +617,12 @@ function pickDlg(m){m=m&&m.baits?m:DATA[st.matan];if(!m)return pickMatan();const
  <div><label for="pkRg">Pilih banyak sekaligus</label><div class="pk-row"><input id="pkRg" placeholder="mis. 6-16, 23, 29" autocomplete="off"><button class="btn" id="pkRgB">Tambahkan</button></div></div></div>
  <p class="muted" style="font-size:13px;margin:0">Ketuk nomor untuk memasukkan atau mengeluarkannya dari daftar pilihan. Nomor bertepi hijau adalah bait yang sedang dibuka. Setelah ada pilihan, tombol ←/→ dan lembar belajar mengikuti bait pilihan, dan kuis menawarkannya sebagai cakupan soal.</p>
  ${m.babs.map(bb=>{const ns=[];for(let i=bb.from;i<=bb.to;i++)ns.push(i);const all=ns.every(n=>sel.has(n));
-  return `<div class="pk-bab"><b>${esc(bb.title)} <small class="muted">· ${bb.from}${bb.to>bb.from?'–'+bb.to:''}</small></b><button class="btn" data-bab="${bb.from}-${bb.to}" style="min-height:30px;font-size:12.5px;padding:3px 10px">${all?'Lepas bab':'Pilih bab'}</button></div>
+  return `<div class="pk-bab"><b>${esc(bb.title)} <small class="muted">· ${bb.from}${bb.to>bb.from?'–'+bb.to:''}</small></b><button class="btn" data-bab="${bb.from}-${bb.to}" style="font-size:12.5px;padding:3px 10px">${all?'Lepas bab':'Pilih bab'}</button></div>
   <div class="pk-grid">${ns.map(n=>`<button data-pk="${n}" aria-pressed="${sel.has(n)}" class="${n===st.n&&st.matan===id?'cur':''}" title="${esc((m.baits.find(b=>b.n===n)||{}).judul||'')}">${n}</button>`).join('')}</div>`}).join('')}
  <div class="pk-foot"><span id="pkCount">${sel.size?sel.size+' bait dipilih: '+rangeLabel([...sel].sort((a,b)=>a-b)):'Belum ada bait dipilih'}</span><span style="display:flex;gap:8px;flex-wrap:wrap">
  <button class="btn" id="pkAll">Pilih semua</button><button class="btn" id="pkNone">Kosongkan</button><button class="btn" id="pkSheetB" ${sel.size?'':'disabled'}>Lembar belajar</button><button class="btn on" id="pkStart" ${sel.size?'':'disabled'}>Mulai belajar bait pilihan</button></span></div>`;
- const draw=()=>{const y=$('#dlgB').scrollTop;$('#dlgB').innerHTML=body();$('#dlgB').scrollTop=y;bind()};
- function bind(){const B=$('#dlgB');
+ const draw=()=>{const D=$('#dlgB'),y=D.scrollTop,a=document.activeElement,f=D.contains(a)&&(a.id?'#'+a.id:a.dataset.pk?`[data-pk="${a.dataset.pk}"]`:a.dataset.bab?`[data-bab="${a.dataset.bab}"]`:'');D.innerHTML=body();D.scrollTop=y;bind();const e=f&&D.querySelector(f);if(e)e.focus({preventScroll:true})};
+ function bind(){const B=$('#dlgB');B.style.scrollPaddingBottom=$('.pk-foot').offsetHeight+'px';/* tombol terfokus tidak tertutup kaki dialog */
   B.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{const n=+x.dataset.pk;sel.has(n)?sel.delete(n):sel.add(n);save();draw()});
   B.querySelectorAll('[data-bab]').forEach(x=>x.onclick=()=>{const [a,c]=x.dataset.bab.split('-').map(Number);const ns=[];for(let i=a;i<=c;i++)ns.push(i);const all=ns.every(n=>sel.has(n));ns.forEach(n=>all?sel.delete(n):sel.add(n));save();draw()});
   const goB=()=>{const n=parseInt(String($('#pkGo').value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)),10);if(n>=1&&n<=max){dlg.close();go(id,n)}else toast('Nomor bait 1–'+max)};
@@ -641,7 +649,7 @@ dlg.addEventListener('close',()=>{const a=document.activeElement;if((!a||a===doc
 let rz,rw=innerWidth;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth===rw)return;rw=innerWidth;const j=st.matan&&st.jk&&st.jk.y>0&&st.jk;render();
  const e=j&&document.getElementById(j.id);if(e){const R=e.getBoundingClientRect();scrollBy({top:R.top+j.f*R.height-tinggiHd()-60,behavior:'instant'})}},300)});
 if(document.fonts)document.fonts.ready.then(render);
-route();
+route();st.siap=true;
 }
 </script>
 <script src="js/native.js"></script>

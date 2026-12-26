@@ -8,7 +8,7 @@ Isi tanda `[ ]` saat selesai. Teks bertanda `GANTI_...` wajib Anda isi.
 - [ ] `supabase/schema.sql` sudah dijalankan di SQL Editor Supabase.
 - [ ] GitHub Secrets sudah diisi (lihat `docs/signing.md`), dan workflow **Build Android** menghasilkan
       `app-debug.apk` serta `app-release.aab` tanpa error.
-- [ ] `app-debug.apk` sudah dicoba di HP: offline (mode pesawat), daftar/masuk, sinkron, kuis, hapus akun.
+- [ ] `app-debug.apk` sudah dicoba di HP menurut `docs/uji-perangkat.md` (bagian A), dan versi iPhone menurut bagian B.
 - [ ] Kebijakan privasi dan halaman hapus akun (nama, email dan tanggal sudah diisi) **bisa dibuka publik** di
       `https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/privacy-policy.html` dan
       `https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/hapus-akun.html` (README bagian 7).
