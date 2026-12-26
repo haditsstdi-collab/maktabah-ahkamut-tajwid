@@ -194,6 +194,7 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
 - Edge-to-edge: `viewport-fit=cover` + `env(safe-area-inset-*)` di `css/native.css`. Plugin inti
   `SystemBars` (bawaan Capacitor 9) meneruskan inset ke WebView ≥ 140, dan memberi padding native
   untuk WebView lama.
+- Izin `ACCESS_NETWORK_STATE` wajib ada: tanpanya `navigator.onLine` di WebView selalu `true` dan event `online` tidak pernah datang.
 - Tombol Back (`js/native.js`): tutup dialog → tutup laci → tutup menu ⋯ → ke Beranda → keluar aplikasi.
 - `android/gradlew` kehilangan bit eksekusi di folder proyek; CI harus `chmod +x android/gradlew`.
 - Build Gradle tidak bisa dijalankan di container ini (host Android SDK diblokir); validasi

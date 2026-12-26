@@ -9,6 +9,9 @@
   try {
     if (P.StatusBar) P.StatusBar.setStyle({ style: 'DARK' }).catch(function () {});
     else if (P.SystemBars) P.SystemBars.setStyle({ style: 'DARK', bar: 'StatusBar' });
+    // WebView lama (< 140): bilah navigasi ikut berlatar hijau tua, jadi ikonnya juga dibuat terang.
+    var wv = /Chrome\/(\d+)/.exec(navigator.userAgent);
+    if (wv && +wv[1] < 140 && P.SystemBars) P.SystemBars.setStyle({ style: 'DARK', bar: 'NavigationBar' }).catch(function () {});
   } catch (e) {}
 
   // Tombol Back fisik Android:

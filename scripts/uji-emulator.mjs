@@ -65,7 +65,8 @@ if (lama) {
 
 // Mulai tanpa internet
 cek('targetSdk 36 terpasang', /targetSdk=36/.test(adb('shell', 'dumpsys', 'package', ID)));
-cek('tanpa internet', await js('!navigator.onLine') === true);
+cek('aplikasi tahu sedang tanpa internet', await js('!navigator.onLine') === true);
+console.log('WebView', await js(`(/Chrome\\/(\\d+)/.exec(navigator.userAgent)||[])[1]`));
 cek('643 bait termuat', await js('MAKTABAH.matan.reduce((n,m)=>n+m.baits.length,0)') === 643);
 cek('Beranda tampil', (await js(`document.querySelector('#view h1').textContent`) || '').length > 3);
 foto('1-beranda');
@@ -100,6 +101,8 @@ cek('progres utuh setelah dihentikan paksa', await js(`localStorage.getItem('mat
 cek('posisi baca tersimpan', /"n":40/.test(await js(`localStorage.getItem('mat_sync_pos_guest')||''`)));
 await js(`location.hash='beranda'`); await tidur(1000);
 foto('4-buka-lagi');
+adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable');
+cek('aplikasi tahu saat internet kembali', !!(await tunggu(() => js('navigator.onLine'), 45000)));
 await back(); await tidur(1500);
 cek('Back di Beranda keluar', !depan());
 if (ws) ws.close();
