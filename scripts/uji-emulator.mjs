@@ -92,7 +92,7 @@ foto('2-bait');
 // Tombol Back: dialog, laci, menu, Beranda, keluar
 await js(`document.getElementById('quizBtn').click()`); await tidur(800);
 cek('dialog Kuis terbuka', await js(`document.getElementById('dlg').open`));
-foto('3-kuis');
+await tidur(3000); foto('3-kuis'); // GPU emulator lambat: tunggu layar digambar ulang
 await back(); cek('Back menutup dialog', await js(`!document.getElementById('dlg').open && location.hash==='#tuhfah-28'`));
 await js(`document.getElementById('drawerBtn').click()`); await tidur(800);
 cek('laci bab terbuka', await js(`document.body.classList.contains('drawer')`));
