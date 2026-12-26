@@ -31,7 +31,7 @@
       '<li>Pilih <b>Tambah ke Layar Utama</b>, nyalakan <b>Buka sebagai App Web</b> jika ada, lalu ketuk <b>Tambah</b>.</li>' +
       '<li>Buka sekali dari ikon barunya selagi ada internet. Setelah itu bisa dipakai offline.</li></ol>' +
       '<p class="muted">Aplikasi di layar utama menyimpan progresnya sendiri, terpisah dari Safari, dan iPhone bisa menghapus data yang lama tidak dibuka.' +
-      (login ? ' Agar progres aman, masuk lewat tombol <b>Akun</b> di aplikasi yang sudah dipasang.' : '') + '</p></details>';
+      (login ? ' Agar progres aman, masuk lewat <b>⋯</b> lalu <b>Akun</b> di aplikasi yang sudah dipasang.' : '') + '</p></details>';
   }
   window.MaktabahPWA = { hint: hint };
 

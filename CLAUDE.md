@@ -67,8 +67,14 @@ capacitor.config.json       appId com.maktabah.ahkamuttajwid (permanen di Play S
   font yang sama, jadi font lokal harus termuat (`document.fonts.ready` memicu render ulang).
 - Satu `<dialog id="dlg">` lewat `openDlg(title,html)` untuk Pustaka, Kuis, Pilih Bait, Lembar
   Belajar. Laci bab = class `drawer` di `<body>`; Mode Meet = class `meet`.
-- Tema: CSS `light-dark()` + `color-scheme`, menghormati `<html data-theme="light|dark">`.
-  Belum ada tombol tema di UI (ditunda); saat ini mengikuti tema HP.
+- Tema: CSS `light-dark()` + `color-scheme`, menghormati `<html data-theme="light|dark">`. Dipilih di panel
+  Tampilan (`tampilan()`, tombol Aa); bawaannya mengikuti tema HP. Skrip kecil di `<head>` memasangnya lebih awal.
+- Header HP (<= 640px) dua baris: Bab, logo, nomor bait, Aa, Kuis, ⋯, lalu tab. Tombol lain muncul lewat ⋯
+  (class `menu` di `<body>`, CSS di `native.css` bagian 5). A−/A+ di HP ada di panel Tampilan.
+- Ukuran: `--arab-scale` (`mat_scale`) dan `--teks-scale` (`UI.teks`) terpisah. Di Mode Meet pembesaran sementara.
+- `baitView()` menggambar ulang bait yang sama lewat `tahan()` agar posisi baca, geseran peta, dan fokus tetap.
+  `catat()` menyimpan bagian yang dibaca untuk kartu "Lanjutkan membaca" dan tombol mengambang `#secBtn`.
+- Mode ringkas (`lipat()`): bagian selain bait dan syarah dilipat, tidak dihapus. Bawaannya Lengkap.
 - Kuis: `startQuiz()` (dari beranda pilih matan dulu) → `quizPlan(m)` (pilih cakupan: bab ini, bait pilihan,
   seluruh matan, bab lain) → `mulai()` → `quizRender()` → `quizHasil()`. Cakupan tidak boleh diperluas diam-diam.
   Soal dan pilihan diacak pada salinan (`quizItems`), kunci `k` ikut dipetakan. Kuis berjalan hanya di memori;
@@ -98,6 +104,7 @@ awalan `mat_sync_`:
 | `mat_sync_meta_<id akun>` | `{at}` waktu sinkron terakhir |
 | `mat_sync_skip` | akun yang menolak memindahkan data tamu |
 | `mat_sync_auth` | sesi supabase-js |
+| `mat_sync_ui` | setelan tampilan perangkat, tidak disinkron: `{teks, tema, ringkas, pos:{o,m,n,s}}` (`o` = pemilik, agar posisi baca tidak terlihat akun lain) |
 
 ## Skema sinkronisasi Supabase (Fase 4)
 
@@ -148,7 +155,7 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
 - Edge-to-edge: `viewport-fit=cover` + `env(safe-area-inset-*)` di `css/native.css`. Plugin inti
   `SystemBars` (bawaan Capacitor 9) meneruskan inset ke WebView ≥ 140, dan memberi padding native
   untuk WebView lama.
-- Tombol Back (`js/native.js`): tutup dialog → tutup laci → ke Beranda → keluar aplikasi.
+- Tombol Back (`js/native.js`): tutup dialog → tutup laci → tutup menu ⋯ → ke Beranda → keluar aplikasi.
 - `android/gradlew` kehilangan bit eksekusi di folder proyek; CI harus `chmod +x android/gradlew`.
 - Build Gradle tidak bisa dijalankan di container ini (host Android SDK diblokir); validasi
   build dilakukan di GitHub Actions.
@@ -218,6 +225,6 @@ Satu fase per persetujuan pemilik, dikerjakan lokal **tanpa push/deploy/rilis** 
 
 1. Keamanan akun dan isolasi progres (`www/js/sync.js`, dialog Akun, halaman hapus akun): **selesai**.
 2. Kuis dan pencarian Arab (`www/index.html`): **selesai**.
-3. Kenyamanan membaca.
+3. Kenyamanan membaca (`www/index.html`, `css/native.css`, `js/native.js`): **selesai**.
 4. Bantuan akun dan kebijakan privasi.
 5. Luring, aksesibilitas, dan persiapan rilis.
