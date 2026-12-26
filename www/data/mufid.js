@@ -1241,7 +1241,7 @@ B({n:123,judul:'Contoh nun dan mim bertasydid',
  terjemah:'Seperti ucapan mereka: hammun, ghammun, tsamma, tsumma, lākinna, innahunna, \'anhunna; maka sempurnalah (bab ini).',
  mufradat:[['هَمٌّ، غَمٌّ','sedih, duka','contoh dari bahasa'],['ثَمَّ، ثُمَّ','di sana, kemudian',''],['فَتَمّْ','maka selesai','']],
  syarah:'Contoh mim bertasydid: **هَمّ، غَمّ، ثَمَّ، ثُمَّ**. Contoh nun bertasydid: **لَكِنَّ، إِنَّهُنَّ، عَنْهُنَّ**.',
- contoh:[{ayat:'ثُمَّ إِنَّهُمْ',hl:'ثُمَّ إِنَّهُمْ',surah:'(mis. QS. Ash-Shaffat: 68)',ket:'Mim dan nun bertasydid.'}],
+ contoh:[{ayat:'ثُمَّ إِنَّهُمْ',hl:'ثُمَّ إِنَّهُمْ',surah:'(mis. QS. Al-Muthaffifin: 16)',ket:'Mim dan nun bertasydid.'}],
  mindmap:MM('Bait 123',['Mim bertasydid',['هَمّ','ثَمَّ','ثُمَّ']],['Nun bertasydid',['لَكِنَّ','إِنَّهُنَّ','عَنْهُنَّ']])
 });
 
@@ -1419,7 +1419,7 @@ B({n:140,judul:'Syarat tarqiq ra\' sukun',
  mufradat:[['مُؤَصَّلًا','asli','bukan \'aridh'],['فِي كِلْمَةِ الرَّا','satu kata dengan ra\'',''],['مُوصَلَا','bersambung','satu kata']],
  syarah:'Syarat tarqiq ra\' sukun sesudah kasrah:\n1. Kasrahnya **asli** (bukan seperti ﴿ارْجِعُوا﴾).\n2. Kasrah dan ra\' dalam **satu kata** (bukan seperti ﴿الَّذِي ارْتَضَى﴾).\n3. **Tidak diikuti huruf isti\'la\'** dalam kata yang sama (bukan seperti ﴿قِرْطَاسٍ﴾، ﴿مِرْصَادًا﴾).\nContoh terpenuhi: ﴿فِرْعَوْنَ﴾، ﴿مِرْيَةٍ﴾.',
  nukilan:[{ar:'تُرَقَّقُ بِشُرُوطٍ أَرْبَعَةٍ: ١- أَنْ يَكُونَ مَا قَبْلَهَا مَكْسُورًا. ٢- أَنْ تَكُونَ الْكَسْرَةُ أَصْلِيَّةً. ٣- أَنْ تَكُونَ الْكَسْرَةُ مُتَّصِلَةً بِهَا. ٤- أَلَّا يَقَعَ بَعْدَهَا حَرْفُ اسْتِعْلَاءٍ مَفْتُوحًا',id:'(Ra\' sukun di tengah) ditipiskan dengan empat syarat: didahului kasrah; kasrahnya asli; kasrahnya bersambung (satu kata); dan tidak diikuti huruf isti\'la\' berfathah.',...K('Shafahat fi \'Ulum al-Qira\'at — \'Abdul Qayyum as-Sindi',8639,237,'hlm. 242')}],
- contoh:[{ayat:'وَلَا تَكُ فِي مِرْيَةٍ',hl:'مِرْيَةٍ',surah:'QS. Hud: 17',ket:'Semua syarat terpenuhi: tipis.'}],
+ contoh:[{ayat:'فَلَا تَكُ فِي مِرْيَةٍ',hl:'مِرْيَةٍ',surah:'QS. Hud: 17',ket:'Semua syarat terpenuhi: tipis.'}],
  mindmap:MM('Bait 140',['Syarat',['Kasrah asli','Satu kata','Tanpa isti\'la\' sesudahnya']],['Contoh','فِرْعَوْن، مِرْيَة'])
 });
 

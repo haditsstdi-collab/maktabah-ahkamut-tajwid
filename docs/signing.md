@@ -59,8 +59,8 @@ Hapus `keystore-base64.txt` setelah disalin.
 - **AAB rilis bertanda tangan:** push tag versi, misalnya:
 
   ```bash
-  git tag v1.0.0
-  git push origin v1.0.0
+  git tag v1.1.0
+  git push origin v1.1.0
   ```
 
   Atau buka **Actions → Build Android → Run workflow** dan centang *Build juga app-release.aab*.
@@ -80,5 +80,5 @@ cd android && ./gradlew bundleRelease
 ## 6. Versi berikutnya
 
 Setiap upload ke Play Console butuh `versionCode` yang lebih besar. Sebelum rilis baru, ubah di
-`android/app/build.gradle`, misalnya `versionCode 2` dan `versionName "1.0.1"`, lalu buat tag
-`v1.0.1`.
+`android/app/build.gradle`, misalnya `versionCode 3` dan `versionName "1.1.1"`, lalu buat tag
+`v1.1.1`.

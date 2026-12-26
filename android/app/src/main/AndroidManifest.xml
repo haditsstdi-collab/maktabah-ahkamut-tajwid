@@ -36,4 +36,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Tanpa izin ini WebView selalu mengaku daring, sehingga antrean sinkron tidak dikirim saat internet kembali. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 </manifest>

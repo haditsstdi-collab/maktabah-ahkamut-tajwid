@@ -37,20 +37,20 @@ Isi tanda `[ ]` saat selesai. Teks bertanda `GANTI_...` wajib Anda isi.
 >
 > DI SETIAP BAIT
 > • Teks bait berharakat lengkap dengan huruf Arab yang jelas
-> • Terjemah bahasa Indonesia dan mufradat (kosakata kunci)
+> • Terjemahan bahasa Indonesia dan kosakata (mufradat)
 > • Syarah yang merujuk kitab-kitab syarah, beserta nukilan teks Arabnya dan tautan ke Maktabah Syamilah
 > • Tahqiq lafzh dan perbedaan naskah
-> • Tahqiq, faedah dan khilaf, serta faidah daurah
+> • Tahqiq, faedah dan khilaf, serta faedah daurah
 > • Contoh ayat Al-Qur'an dan catatan "waspada lahn"
-> • Mind map per bait dan per bab, bisa juga ditampilkan sebagai daftar
+> • Peta pikiran per bait dan per bab, bisa juga ditampilkan sebagai daftar
 >
 > FITUR BELAJAR
 > • Kuis per matan dan per bab, dengan pembahasan tiap soal
 > • Pilih bait untuk dihafal dan cetak "lembar belajar"
 > • Tandai bait yang sudah dipahami dan pantau progres per matan
-> • Mode Meet untuk mengajar atau belajar bersama lewat layar
+> • Mode mengajar untuk mengajar atau belajar bersama lewat layar
 > • Perbesar dan perkecil huruf Arab, tema terang dan gelap
-> • Pencarian bait, istilah, dan terjemah
+> • Pencarian bait, istilah, dan terjemahan di empat matan
 >
 > 100% OFFLINE
 > Semua materi tersimpan di dalam aplikasi. Tidak butuh internet, tidak ada iklan.

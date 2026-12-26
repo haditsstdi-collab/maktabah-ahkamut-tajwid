@@ -80,7 +80,7 @@ Ikuti `docs/signing.md`:
 3. Push tag versi:
 
    ```bash
-   git tag v1.0.0 && git push origin v1.0.0
+   git tag v1.1.0 && git push origin v1.1.0
    ```
 
 4. Unduh artifact **app-release-aab** dari tab Actions.

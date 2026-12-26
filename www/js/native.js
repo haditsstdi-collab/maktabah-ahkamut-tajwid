@@ -9,6 +9,9 @@
   try {
     if (P.StatusBar) P.StatusBar.setStyle({ style: 'DARK' }).catch(function () {});
     else if (P.SystemBars) P.SystemBars.setStyle({ style: 'DARK', bar: 'StatusBar' });
+    // WebView lama (< 140): bilah navigasi ikut berlatar hijau tua, jadi ikonnya juga dibuat terang.
+    var wv = /Chrome\/(\d+)/.exec(navigator.userAgent);
+    if (wv && +wv[1] < 140 && P.SystemBars) P.SystemBars.setStyle({ style: 'DARK', bar: 'NavigationBar' }).catch(function () {});
   } catch (e) {}
 
   // Tombol Back fisik Android:
@@ -20,7 +23,7 @@
     var dlg = document.getElementById('dlg');
     if (dlg && dlg.open) { dlg.close(); return; }
     var body = document.body;
-    if (body.classList.contains('drawer')) { body.classList.remove('drawer'); return; }
+    if (body.classList.contains('drawer')) { document.getElementById('sideX').click(); return; }
     if (body.classList.contains('menu')) { document.getElementById('moreBtn').click(); return; }
     var h = location.hash.slice(1);
     if (h && h !== 'beranda') { location.hash = 'beranda'; return; }

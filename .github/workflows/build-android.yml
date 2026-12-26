@@ -10,6 +10,14 @@ on:
         description: 'Build juga app-release.aab bertanda tangan'
         type: boolean
         default: false
+      uji:
+        description: 'Uji juga APK di emulator, termasuk pembaruan dari versi lama'
+        type: boolean
+        default: false
+      versi_lama:
+        description: 'Commit versi lama untuk uji pembaruan'
+        type: string
+        default: '738b2e1'
 
 permissions:
   contents: read
@@ -58,12 +66,78 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
 
+      - name: Cocokkan isi APK dengan www/
+        run: node scripts/cek-apk.mjs android/app/build/outputs/apk/debug/app-debug.apk
+
       - uses: actions/upload-artifact@v7
         with:
           name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  uji-emulator:
+    name: Uji APK di emulator
+    if: github.event_name == 'workflow_dispatch' && inputs.uji
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v4
+
+      # Kedua APK dibuat di runner yang sama agar tanda tangan debug-nya sama. Tanpa kredensial Supabase:
+      # uji ini hanya untuk pemakaian tanpa akun.
+      - name: Build versi lama dan versi baru
+        env:
+          VERSI_LAMA: ${{ inputs.versi_lama }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk"
+          git worktree add "$RUNNER_TEMP/lama" "$VERSI_LAMA"
+          for d in "$RUNNER_TEMP/lama:lama" "$GITHUB_WORKSPACE:baru"; do
+            cd "${d%:*}"
+            npm ci
+            npm run sync
+            chmod +x android/gradlew
+            (cd android && ./gradlew assembleDebug --no-daemon --stacktrace)
+            cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk/${d##*:}.apk"
+          done
+
+      - name: Izinkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: node scripts/uji-emulator.mjs "$RUNNER_TEMP/apk/baru.apk" "$RUNNER_TEMP/apk/lama.apk"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: uji-emulator
+          path: uji-emulator
+          if-no-files-found: ignore
+          retention-days: 14
 
   release-aab:
     name: app-release.aab (bertanda tangan)
