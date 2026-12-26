@@ -81,7 +81,16 @@ capacitor.config.json       appId com.maktabah.ahkamuttajwid (permanen di Play S
 | `mat_scale`, `mat_outline`, `mat_last_<matan>`, `mat_picknav` | preferensi perangkat | tidak |
 
 Kunci dan formatnya tidak boleh diubah (progres lama harus tetap terbaca). Kunci baru memakai
-awalan `mat_sync_` (mis. `mat_sync_queue` untuk antrean perubahan offline).
+awalan `mat_sync_`:
+
+| Kunci | Isi |
+|---|---|
+| `mat_sync_owner` | pemilik ruang aktif: `"guest"` atau id akun (`">id"` = perpindahan belum selesai) |
+| `mat_sync_space_<pemilik>` | simpanan `mat_done_v2`, `mat_pick_*`, `mat_last_*` milik pemilik yang tidak aktif |
+| `mat_sync_queue_<pemilik>` | antrean perubahan offline, hanya dikirim oleh akun pemiliknya |
+| `mat_sync_meta_<id akun>` | `{at}` waktu sinkron terakhir |
+| `mat_sync_skip` | akun yang menolak memindahkan data tamu |
+| `mat_sync_auth` | sesi supabase-js |
 
 ## Skema sinkronisasi Supabase (Fase 4)
 
@@ -94,13 +103,21 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
 | `maktabah_picks` | `user_id, matan_id text, bait_numbers int[], updated_at` | PK `(user_id, matan_id)` | menang yang `updated_at` terbaru |
 | `maktabah_quiz_results` | `id, user_id, matan_id, score int, total_questions int, client_id uuid unique, created_at` | `id` | hanya tambah; `client_id` mencegah duplikat saat kirim ulang |
 
+- **Database ini dipakai bersama portal MAHAS** (repo `mahas-portal`): satu akun untuk keduanya, dan
+  kebijakan "Staff membaca data" membuat pengajar/admin bisa membaca baris semua peserta. Karena itu
+  setiap `select`/`delete` di aplikasi **wajib** memakai `.eq('user_id', uid)`; jangan mengandalkan RLS saja.
+- Isolasi akun: saat pemilik berganti, ruang aktif disimpan ke `mat_sync_space_<pemilik lama>` lalu
+  ruang pemilik baru dimuat. Sinkron yang sedang berjalan berhenti tanpa menulis (penghitung `run`).
 - Offline-first: setiap perubahan tetap ditulis ke `localStorage` dulu, lalu masuk antrean
-  `mat_sync_queue`. Antrean dikirim saat `online` + sudah login; gagal = diam, coba lagi nanti.
-- Login pertama di perangkat: progres lokal dan server **digabung** (union), tidak ada yang hilang.
-- Hapus akun: fungsi `public.delete_my_account()` `security definer` yang menghapus
-  `auth.users where id = auth.uid()` (data ikut terhapus lewat cascade), atau Edge Function.
-  Dipanggil dari dialog Akun dengan konfirmasi ganda; setelahnya sesi dan antrean lokal dibersihkan.
-  Tersedia juga `docs/hapus-akun.html` untuk permintaan lewat web.
+  `mat_sync_queue_<pemilik>`. Antrean dikirim saat `online` + sudah login; gagal = diam, coba lagi nanti.
+- Data tamu (dibuat tanpa akun) **tidak** otomatis masuk ke akun: dialog Akun menawarkannya, dan
+  digabung (union) hanya jika pengguna setuju, satu kali saja.
+- Hapus data Maktabah: tombol di dialog Akun menghapus baris milik sendiri di ketiga tabel lewat RLS.
+- Hapus akun (keputusan pemilik, 26 Des 2026): lewat permintaan email ke admin dari dialog Akun, karena
+  menghapus `auth.users` ikut menghapus profil, pendaftaran, nilai, dan E-Syahadah MAHAS. Fungsi
+  `delete_my_account()` masih ada di database tetapi **tidak boleh dipanggil aplikasi**. Admin perlu
+  menghapus berkas bukti transfer di Storage secara manual (tidak ikut cascade).
+  Penjelasan untuk pengguna: `docs/hapus-akun.html`.
 - Supabase JS dibundel lokal di `www/vendor/` dan diakses sebagai global `supabase`.
 
 ## Konvensi kode
@@ -164,7 +181,7 @@ cd android && ./gradlew bundleRelease   # app-release.aab bertanda tangan (butuh
    `www/js/sync.js` menangkap `localStorage.setItem` untuk `mat_done_v2`/`mat_pick_*` (tanpa mengubah
    kode aplikasi); hook di `index.html`: tombol `#accBtn`, `MaktabahSync.quizDone()` di `quizRender()`,
    event `maktabah:sync` (muat ulang `done` lalu `render()`), dan 3 tag script. Sebelum login hanya
-   hasil kuis yang diantrekan (maks. 50); progres digabung saat login pertama.
+   hasil kuis yang diantrekan (maks. 500 per pemilik). Isolasi antar akun: lihat Rencana revisi, fase 1.
    `npm run config` membuat `www/config.js` dari env/`.env`/`config.example.js`.
 5. Signing release dan GitHub Actions (.apk + .aab): **selesai** (belum dijalankan di GitHub).
    `android/app/build.gradle`: versionCode 1, versionName "1.0.0", `signingConfigs.release` dari
@@ -187,3 +204,11 @@ Satu fase per giliran; tunggu konfirmasi pemilik sebelum fase berikutnya.
    Versi baru tampil pada pembukaan kedua. Di layar <= 640px `.tools` memakai `display:contents`.
 3. Deploy web dan dokumentasi: **selesai**. Repo publik (keputusan pemilik), karena GitHub Pages di paket Free
    butuh repo publik. Situs: https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/. Panduan: `README.md` bagian 7-9.
+
+## Rencana revisi (audit 26 Des 2026)
+
+Satu fase per persetujuan pemilik, dikerjakan lokal **tanpa push/deploy/rilis** sampai pemilik meminta.
+
+1. Keamanan akun dan isolasi progres (`www/js/sync.js`, dialog Akun, halaman hapus akun): **selesai**.
+2. Kuis dan pencarian Arab. 3. Kenyamanan membaca. 4. Bantuan akun dan kebijakan privasi.
+5. Luring, aksesibilitas, dan persiapan rilis.

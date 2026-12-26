@@ -86,7 +86,9 @@ Ikon dan splash di dalam APK saat ini masih placeholder. Ganti PNG di `assets/` 
       kebijakan *Families* dengan syarat tambahan. Saran: 13+ kecuali memang ditujukan untuk anak.
 - [ ] **News app:** Tidak. **Government app:** Tidak. **Financial features:** Tidak. **Health:** Tidak.
 - [ ] **Account deletion:** *Yes*, aplikasi punya akun. Isi URL publik `docs/hapus-akun.html` dan
-      jelaskan bahwa penghapusan juga tersedia di aplikasi (Akun → Hapus akun…).
+      jelaskan bahwa data Maktabah bisa dihapus langsung di aplikasi (Akun → Hapus data Maktabah…),
+      sedangkan akun yang dipakai bersama MAHAS dihapus lewat permintaan (Akun → Minta hapus akun…).
+      Periksa lagi kebijakan *User data* Google sebelum rilis.
 
 ### Data safety
 
@@ -94,7 +96,7 @@ Ikon dan splash di dalam APK saat ini masih placeholder. Ganti PNG di `assets/` 
 |---|---|
 | Apakah aplikasi mengumpulkan atau membagikan data pengguna? | **Ya** (hanya jika pengguna membuat akun) |
 | Apakah semua data dienkripsi saat dikirim? | **Ya** (HTTPS ke Supabase) |
-| Apakah pengguna bisa meminta data dihapus? | **Ya** (di aplikasi dan lewat URL hapus akun) |
+| Apakah pengguna bisa meminta data dihapus? | **Ya** (data Maktabah langsung di aplikasi; akun lewat permintaan di aplikasi atau URL hapus akun) |
 
 Jenis data yang **dikumpulkan** (tidak ada yang **dibagikan** ke pihak ketiga; Supabase adalah
 penyedia layanan yang memproses data atas nama Anda, jadi tidak dihitung sebagai "dibagikan"):

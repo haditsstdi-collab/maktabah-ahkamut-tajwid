@@ -348,7 +348,7 @@ function route(){const h=location.hash.slice(1);const mt=h.match(/^([a-z]+)-(\d+
  else{st.matan=null;render()}}
 window.addEventListener('hashchange',route);
 /* [sync] data dari server sudah digabung ke localStorage: muat ulang progres & tampilan */
-window.addEventListener('maktabah:sync',()=>{const nd=store.get('mat_done_v2',{});if(JSON.stringify(nd)!==JSON.stringify(done)){done=nd;render()}else renderSide()});
+window.addEventListener('maktabah:sync',e=>{done=store.get('mat_done_v2',{});if(e.detail&&e.detail.owner&&dlg._pk)dlg.close();/* daftar pilihan milik akun sebelumnya */render()});
 
 /* ---------- TOOLS ---------- */
 $('#q').addEventListener('input',e=>{st.q=e.target.value;renderSide()});
@@ -366,7 +366,7 @@ $('#libBtn').onclick=()=>{const ms=st.matan?[DATA[st.matan]]:ORDER.map(o=>DATA[o
  <div class="ref"><div class="ar">${esc(m.ar)}</div><b>${esc(m.author)}</b><p class="muted" style="margin:6px 0 0">${rich(m.intro||'')}</p></div>
  ${(m.refs||[]).map(r=>`<div class="ref"><div class="ar">${esc(r.ar||'')}</div><b>${esc(r.title)}</b> — <small>${esc(r.author)}</small><p style="margin:6px 0 0;font-size:14px">${rich(r.note||'')}</p>${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="font-size:13px">Buka di Maktabah Syamilah</a>`:''}</div>`).join('')}`).join('<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">'))};
 let quiz=null;
-function quizRender(){const q=quiz.items[quiz.i];if(!q){/* [sync] */if(!quiz._sent){quiz._sent=1;try{window.MaktabahSync&&MaktabahSync.quizDone(quiz.m,quiz.score,quiz.items.length)}catch(e){}}openDlg('Hasil kuis',`<div class="empty"><b style="font-size:34px;color:var(--green)">${quiz.score}/${quiz.items.length}</b><p>${quiz.score/quiz.items.length>=.8?'Mumtaz! Pemahaman Anda kuat.':'Ulangi syarah pada bait yang tertera di pembahasan soal yang keliru.'}</p><button class="btn on" id="qAgain">Ulangi kuis</button></div>`);$('#qAgain').onclick=startQuiz;return}
+function quizRender(){const q=quiz.items[quiz.i];if(!q){/* [sync] */if(!quiz._sent){quiz._sent=1;try{window.MaktabahSync&&MaktabahSync.quizDone(quiz.m,quiz.score,quiz.items.length,quiz.own)}catch(e){}}openDlg('Hasil kuis',`<div class="empty"><b style="font-size:34px;color:var(--green)">${quiz.score}/${quiz.items.length}</b><p>${quiz.score/quiz.items.length>=.8?'Mumtaz! Pemahaman Anda kuat.':'Ulangi syarah pada bait yang tertera di pembahasan soal yang keliru.'}</p><button class="btn on" id="qAgain">Ulangi kuis</button></div>`);$('#qAgain').onclick=startQuiz;return}
  openDlg(`Kuis ${quiz.title} · ${quiz.i+1}/${quiz.items.length}`,`<p style="font-weight:650">${rich(q.q)}</p>${q.o.map((o,i)=>`<button class="opt ${quiz.a!=null?(i===q.k?'ok':(i===quiz.a?'no':'')):''}" data-i="${i}" ${quiz.a!=null?'disabled':''}>${String.fromCharCode(65+i)}. ${rich(o)}</button>`).join('')}
  ${quiz.a!=null?`<div class="tahqiq" style="margin-top:8px"><b>${quiz.a===q.k?'Tepat.':'Kurang tepat.'}</b> ${rich(q.why||'')}${q.n?` <a href="#${quiz.m}-${q.n}" id="qGo">Lihat bait ${q.n}</a>`:''}</div><p style="text-align:right"><button class="btn on" id="qNext">Lanjut →</button></p>`:''}`);
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{quiz.a=+b.dataset.i;if(quiz.a===q.k)quiz.score++;quizRender()});
@@ -374,7 +374,7 @@ function quizRender(){const q=quiz.items[quiz.i];if(!q){/* [sync] */if(!quiz._se
 function startQuiz(){const m=st.matan?DATA[st.matan]:DATA[ORDER.find(o=>DATA[o.id]).id];let items=(m.quiz||[]).slice();
  const P=st.matan&&pickNav?picks(m.id):[];const fromP=items.filter(q=>P.includes(q.n));
  if(fromP.length>=3)items=fromP;else if(st.matan){const bab=babOf(m,st.n);const local=items.filter(q=>q.n>=bab.from&&q.n<=bab.to);if(local.length>=3)items=local}
- items.sort(()=>Math.random()-.5);quiz={m:m.id,title:m.short,items:items.slice(0,10),i:0,a:null,score:0};quizRender()}
+ items.sort(()=>Math.random()-.5);quiz={m:m.id,title:m.short,items:items.slice(0,10),i:0,a:null,score:0,own:window.MaktabahSync&&MaktabahSync.owner()/* [sync] */};quizRender()}
 $('#quizBtn').onclick=startQuiz;
 
 /* ---------- PILIH BAIT ---------- */
