@@ -5,7 +5,7 @@
 header{padding-top:env(safe-area-inset-top)}
 .hd,.tabs{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-html{scroll-padding-top:calc(120px + env(safe-area-inset-top))}
+html{scroll-padding-top:calc(120px + env(safe-area-inset-top))} /* cadangan; index.html mengisinya sesuai tinggi header */
 .toast{bottom:calc(18px + env(safe-area-inset-bottom))}
 dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)}
 @media (min-width:981px){aside{top:calc(120px + env(safe-area-inset-top));max-height:calc(100vh - 136px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
@@ -22,32 +22,49 @@ dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-b
   --green:#5fd0a3;--gold:#e2b558;--gold-l:#2b2412;--rose:#f19aac;--rose-l:#2e161b;--amber-l:#2a2312}
 }
 
-/* 3) Layar sentuh (HP/tablet): area sentuh minimal 40px. Desktop dengan mouse tidak berubah. */
+/* 3) Layar sentuh (HP/tablet): area sentuh minimal 44px. Desktop dengan mouse tidak berubah. */
 @media (pointer:coarse){
- .tb,.tab,.chip,.btn,.pickbar .btn,.pk-bab .btn,.pk-grid button{min-height:40px}
+ .tb,.tab,.chip,.btn,.pickbar .btn,.pk-bab .btn,.pk-grid button,.q-row .btn,#q,.pk-row input{min-height:44px}
+ .btn,#dlgX{min-width:44px}
  .tab{display:inline-flex;align-items:center;gap:6px} /* gap: inline-flex membuang spasi antara nama matan dan jumlah bait */
- .toc a{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px}
+ .toc a,.toc button{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px}
  .hit{min-height:44px}
  .chips{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+ .logo{min-height:44px;min-width:44px}
+ .pickbar label{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+ .quote .src a,.ref a{display:inline-block;padding:12px 0} /* tautan sumber dan pustaka */
 }
 
 /* 4) Mind map: geser horizontal yang mulus di HP, tanpa ikut menggeser halaman. */
-.mm-wrap{overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:thin}
+.mm-wrap{overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;scrollbar-width:thin}
 .mm-wrap:not(.mm-fit) svg{max-width:none}
 
-/* 5) Layar kecil: semua tombol alat terlihat tanpa digeser dan header tetap dua baris.
-      Baris 1: Bab, logo, A−, A+. Baris 2: tombol lainnya. */
+/* 5) Layar kecil: header dua baris agar layar lebih lega untuk membaca.
+      Baris 1: Bab, logo, nomor bait, Aa, Kuis, ⋯. Baris 2: tab matan.
+      Tombol lain muncul di antara keduanya setelah ⋯ diketuk (body.menu). */
 @media (max-width:640px){
- .hd{gap:4px 6px}
+ .hd{gap:6px;padding-top:6px;padding-bottom:6px}
  .tools{display:contents}
- .logo{flex:1 1 120px;gap:8px}
+ .logo{flex:1 1 0;gap:8px;order:1}
  .logo b{font-size:15px;line-height:1.2}
  .seal{width:32px;height:32px}
- .tools .tb{flex:1 1 auto;order:3;padding:7px 5px;white-space:nowrap}
+ .tools .tb{display:none;flex:1 1 auto;order:6;padding:7px 5px;white-space:nowrap}
+ body.menu .tools .tb:not(#fDec):not(#fInc){display:block}
  .drawer-btn{flex:none;order:0;padding:7px 9px}
- .tools #fDec,.tools #fInc{flex:none;order:1;min-width:40px}
- .hd::after{content:"";order:2;flex:0 0 100%} /* pemisah baris */
+ .tools #dispBtn,.tools #quizBtn,.tools #moreBtn,body.meet .tools #meetBtn{display:block;flex:none;order:3;min-width:44px;padding:7px 9px}
+ .tools #moreBtn{order:4;font-weight:700}
+ .hd::after{content:"";order:5;flex:0 0 100%;display:none} /* pemisah baris menu */
+ body.menu .hd::after{display:block}
+ body:not(.home) .logo{flex:none}body:not(.home) .logo>span:last-child{display:none}
+ body:not(.home) .pos{display:block;flex:1 1 0;order:2;line-height:1.15;white-space:nowrap;overflow:hidden}
+ .pos b{display:block;font-size:14px}.pos small{font-size:11.5px;color:#a9cbbb}
+ body.meet .tools #quizBtn{order:6;flex:1 1 auto;display:none}body.meet.menu .tools #quizBtn{display:block}
+ body.meet .logo{display:none}
+ .tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px;padding-bottom:6px}
 }
+@media (max-width:350px){body:not(.home) .logo{display:none}}
+/* Layar pendek (HP mendatar): header ikut tergulung agar tidak memakan layar. */
+@media (max-height:480px) and (max-width:980px){header{position:static}}
 
 /* 6) Petunjuk pasang di layar utama iPhone (js/pwa.js) */
 .pwa-hint{background:var(--paper)}

@@ -8,7 +8,7 @@ Isi tanda `[ ]` saat selesai. Teks bertanda `GANTI_...` wajib Anda isi.
 - [ ] `supabase/schema.sql` sudah dijalankan di SQL Editor Supabase.
 - [ ] GitHub Secrets sudah diisi (lihat `docs/signing.md`), dan workflow **Build Android** menghasilkan
       `app-debug.apk` serta `app-release.aab` tanpa error.
-- [ ] `app-debug.apk` sudah dicoba di HP: offline (mode pesawat), daftar/masuk, sinkron, kuis, hapus akun.
+- [ ] `app-debug.apk` sudah dicoba di HP menurut `docs/uji-perangkat.md` (bagian A), dan versi iPhone menurut bagian B.
 - [ ] Kebijakan privasi dan halaman hapus akun (nama, email dan tanggal sudah diisi) **bisa dibuka publik** di
       `https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/privacy-policy.html` dan
       `https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/hapus-akun.html` (README bagian 7).
@@ -56,7 +56,7 @@ Isi tanda `[ ]` saat selesai. Teks bertanda `GANTI_...` wajib Anda isi.
 > Semua materi tersimpan di dalam aplikasi. Tidak butuh internet, tidak ada iklan.
 >
 > AKUN OPSIONAL
-> Masuk dengan email bila ingin progres, bait pilihan dan skor kuis tersinkron antarperangkat. Akun dapat dihapus kapan saja dari dalam aplikasi.
+> Masuk dengan email bila ingin progres, bait pilihan dan skor kuis tersinkron antarperangkat. Akunnya sama dengan akun portal MAHAS, dan data yang tersinkron bisa dilihat admin serta pengajar MAHAS. Data Maktabah bisa dihapus langsung di aplikasi, dan penghapusan akun bisa diminta dari sana.
 >
 > Riwayat Hafsh 'an 'Ashim, thariq asy-Syathibiyyah.
 
@@ -86,7 +86,9 @@ Ikon dan splash di dalam APK saat ini masih placeholder. Ganti PNG di `assets/` 
       kebijakan *Families* dengan syarat tambahan. Saran: 13+ kecuali memang ditujukan untuk anak.
 - [ ] **News app:** Tidak. **Government app:** Tidak. **Financial features:** Tidak. **Health:** Tidak.
 - [ ] **Account deletion:** *Yes*, aplikasi punya akun. Isi URL publik `docs/hapus-akun.html` dan
-      jelaskan bahwa penghapusan juga tersedia di aplikasi (Akun → Hapus akun…).
+      jelaskan bahwa data Maktabah bisa dihapus langsung di aplikasi (Akun → Hapus data Maktabah…),
+      sedangkan akun yang dipakai bersama MAHAS dihapus lewat permintaan (Akun → Minta hapus akun…).
+      Periksa lagi kebijakan *User data* Google sebelum rilis.
 
 ### Data safety
 
@@ -94,7 +96,7 @@ Ikon dan splash di dalam APK saat ini masih placeholder. Ganti PNG di `assets/` 
 |---|---|
 | Apakah aplikasi mengumpulkan atau membagikan data pengguna? | **Ya** (hanya jika pengguna membuat akun) |
 | Apakah semua data dienkripsi saat dikirim? | **Ya** (HTTPS ke Supabase) |
-| Apakah pengguna bisa meminta data dihapus? | **Ya** (di aplikasi dan lewat URL hapus akun) |
+| Apakah pengguna bisa meminta data dihapus? | **Ya** (data Maktabah langsung di aplikasi; akun lewat permintaan di aplikasi atau URL hapus akun) |
 
 Jenis data yang **dikumpulkan** (tidak ada yang **dibagikan** ke pihak ketiga; Supabase adalah
 penyedia layanan yang memproses data atas nama Anda, jadi tidak dihitung sebagai "dibagikan"):
@@ -102,11 +104,17 @@ penyedia layanan yang memproses data atas nama Anda, jadi tidak dihitung sebagai
 | Kategori → jenis | Dikumpulkan | Opsional? | Tujuan |
 |---|---|---|---|
 | Personal info → **Email address** | Ya | Opsional (akun tidak wajib) | Account management, App functionality |
+| Personal info → **User IDs** (id akun Supabase) | Ya | Opsional | Account management, App functionality |
 | App activity → **Other actions** (bait ditandai paham, bait pilihan, skor kuis) | Ya | Opsional | App functionality |
 
 Tidak dikumpulkan: lokasi, kontak, foto, file, identitas perangkat, info keuangan, kesehatan,
-pesan, riwayat browsing, data analitik, crash log. Data disimpan sementara? **Tidak**, disimpan
-sampai akun dihapus.
+pesan, riwayat browsing, data analitik, crash log.
+
+**Putuskan dulu sebelum mengisi:** admin dan pengajar MAHAS bisa membaca data yang tersinkron. Jika MAHAS
+adalah lembaga yang terpisah dari pengembang aplikasi, jawab *Shared* = Ya untuk data belajar.
+Jika satu lembaga, jawaban "tidak dibagikan" di atas tetap berlaku.
+
+Data disimpan sementara? **Tidak**, disimpan sampai pengguna menghapusnya atau akunnya dihapus.
 
 ## 4. Upload dan alur rilis
 

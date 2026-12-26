@@ -63,14 +63,32 @@ capacitor.config.json       appId com.maktabah.ahkamuttajwid (permanen di Play S
 - Routing hash: `#beranda`, `#<matan>-<n>`. `route()` pada `hashchange`; `go(id,n)` mengubah hash.
 - Render: `render()` → `renderTabs()`, `renderSide()`, lalu `home()` atau `baitView()`. Teks dinamis
   wajib lewat `esc()` / `rich()` / `paras()`.
+- Aksesibilitas: `#view` tidak memakai `aria-live`. Setelah pindah halaman, `fokusJudul()` memindahkan fokus ke `h1` hanya jika
+  tombol yang ditekan sudah hilang. Laci HP yang tertutup `visibility:hidden`. Teks emas memakai `--gold-t` (kontras 4,5:1),
+  sedangkan `--gold` hanya untuk garis dan latar. Area sentuh 44px diatur di `native.css` bagian 3.
+- Status luring (`js/pwa.js`, hanya web HTTPS): "siap" baru tampil setelah `sw.js` memeriksa semua `FILES` ada di cache.
+  Versi baru hanya diberitahukan, tidak pernah memuat ulang sendiri (kuis berjalan hanya di memori).
 - Mind map: `mindmap(tree,narrow)` membuat SVG; lebar teks diukur dengan `<canvas>` memakai nama
   font yang sama, jadi font lokal harus termuat (`document.fonts.ready` memicu render ulang).
 - Satu `<dialog id="dlg">` lewat `openDlg(title,html)` untuk Pustaka, Kuis, Pilih Bait, Lembar
   Belajar. Laci bab = class `drawer` di `<body>`; Mode Meet = class `meet`.
-- Tema: CSS `light-dark()` + `color-scheme`, menghormati `<html data-theme="light|dark">`.
-  Belum ada tombol tema di UI (ditunda); saat ini mengikuti tema HP.
-- Kuis: `startQuiz()` → `quizRender()`; skor akhir di cabang `if(!q)` (`quiz.m`, `quiz.score`,
-  `quiz.items.length`). Hook sinkron dipasang di situ.
+- Tema: CSS `light-dark()` + `color-scheme`, menghormati `<html data-theme="light|dark">`. Dipilih di panel
+  Tampilan (`tampilan()`, tombol Aa); bawaannya mengikuti tema HP. Skrip kecil di `<head>` memasangnya lebih awal.
+- Header HP (<= 640px) dua baris: Bab, logo, nomor bait, Aa, Kuis, ⋯, lalu tab. Tombol lain muncul lewat ⋯
+  (class `menu` di `<body>`, CSS di `native.css` bagian 5). A−/A+ di HP ada di panel Tampilan.
+- Ukuran: `--arab-scale` (`mat_scale`) dan `--teks-scale` (`UI.teks`) terpisah. Di Mode Meet pembesaran sementara.
+- `baitView()` menggambar ulang bait yang sama lewat `tahan()` agar posisi baca, geseran peta, dan fokus tetap.
+  `catat()` menyimpan bagian yang dibaca untuk kartu "Lanjutkan membaca" dan tombol mengambang `#secBtn`.
+- Mode ringkas (`lipat()`): bagian selain bait dan syarah dilipat, tidak dihapus. Bawaannya Lengkap.
+- Kuis: `startQuiz()` (dari beranda pilih matan dulu) → `quizPlan(m)` (pilih cakupan: bab ini, bait pilihan,
+  seluruh matan, bab lain) → `mulai()` → `quizRender()` → `quizHasil()`. Cakupan tidak boleh diperluas diam-diam.
+  Soal dan pilihan diacak pada salinan (`quizItems`), kunci `k` ikut dipetakan. Kuis berjalan hanya di memori;
+  `quizBar()` menawarkan kembali setelah "Lihat bait". Hook sinkron ada di `quizHasil()`; ulangan soal salah
+  tidak dikirim, dan `js/sync.js` (`MIN_QUIZ`) menolak skor di bawah 3 soal karena dasbor MAHAS merata-ratakan
+  persen tiap sesi.
+- Pencarian: `search(m,raw)`. Hanya kunci (`keyOf`) yang dinormalkan: harakat, tatwil, tanda waqaf, angka Arab.
+  Beda hamzah (أ إ آ ا, ؤ و, ئ ي) **tidak** disamakan, tetapi tampil terpisah sebagai "hasil mirip"
+  (keputusan pemilik, 26 Des 2026). Huruf lain (ة/ه, ى/ي) tidak disamakan.
 
 ### Kunci localStorage (helper `store.get/set`, nilai JSON)
 
@@ -81,7 +99,17 @@ capacitor.config.json       appId com.maktabah.ahkamuttajwid (permanen di Play S
 | `mat_scale`, `mat_outline`, `mat_last_<matan>`, `mat_picknav` | preferensi perangkat | tidak |
 
 Kunci dan formatnya tidak boleh diubah (progres lama harus tetap terbaca). Kunci baru memakai
-awalan `mat_sync_` (mis. `mat_sync_queue` untuk antrean perubahan offline).
+awalan `mat_sync_`:
+
+| Kunci | Isi |
+|---|---|
+| `mat_sync_owner` | pemilik ruang aktif: `"guest"` atau id akun (`">id"` = perpindahan belum selesai) |
+| `mat_sync_space_<pemilik>` | simpanan `mat_done_v2`, `mat_pick_*`, `mat_last_*` milik pemilik yang tidak aktif |
+| `mat_sync_queue_<pemilik>` | antrean perubahan offline, hanya dikirim oleh akun pemiliknya |
+| `mat_sync_meta_<id akun>` | `{at}` waktu sinkron terakhir |
+| `mat_sync_skip` | akun yang menolak memindahkan data tamu |
+| `mat_sync_auth` | sesi supabase-js |
+| `mat_sync_ui` | setelan tampilan perangkat, tidak disinkron: `{teks, tema, ringkas, pos:{o,m,n,s}}` (`o` = pemilik, agar posisi baca tidak terlihat akun lain) |
 
 ## Skema sinkronisasi Supabase (Fase 4)
 
@@ -92,15 +120,30 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
 |---|---|---|---|
 | `maktabah_progress` | `user_id, matan_id text, bait_n int, updated_at` | PK `(user_id, matan_id, bait_n)` | baris ada = paham; batal paham = hapus baris |
 | `maktabah_picks` | `user_id, matan_id text, bait_numbers int[], updated_at` | PK `(user_id, matan_id)` | menang yang `updated_at` terbaru |
-| `maktabah_quiz_results` | `id, user_id, matan_id, score int, total_questions int, client_id uuid unique, created_at` | `id` | hanya tambah; `client_id` mencegah duplikat saat kirim ulang |
+| `maktabah_quiz_results` | `id, user_id, matan_id, score int, total_questions int, client_id uuid unique, created_at` | `id` | hanya tambah, minimal 3 soal; `client_id` mencegah duplikat saat kirim ulang |
 
+- **Database ini dipakai bersama portal MAHAS** (repo `mahas-portal`): satu akun untuk keduanya, dan
+  kebijakan "Staff membaca data" membuat pengajar/admin bisa membaca baris semua peserta. Karena itu
+  setiap `select`/`delete` di aplikasi **wajib** memakai `.eq('user_id', uid)`; jangan mengandalkan RLS saja.
+- Isolasi akun: saat pemilik berganti, ruang aktif disimpan ke `mat_sync_space_<pemilik lama>` lalu
+  ruang pemilik baru dimuat. Sinkron yang sedang berjalan berhenti tanpa menulis (penghitung `run`).
 - Offline-first: setiap perubahan tetap ditulis ke `localStorage` dulu, lalu masuk antrean
-  `mat_sync_queue`. Antrean dikirim saat `online` + sudah login; gagal = diam, coba lagi nanti.
-- Login pertama di perangkat: progres lokal dan server **digabung** (union), tidak ada yang hilang.
-- Hapus akun: fungsi `public.delete_my_account()` `security definer` yang menghapus
-  `auth.users where id = auth.uid()` (data ikut terhapus lewat cascade), atau Edge Function.
-  Dipanggil dari dialog Akun dengan konfirmasi ganda; setelahnya sesi dan antrean lokal dibersihkan.
-  Tersedia juga `docs/hapus-akun.html` untuk permintaan lewat web.
+  `mat_sync_queue_<pemilik>`. Antrean dikirim saat `online` + sudah login; gagal = diam, coba lagi nanti.
+- Data tamu (dibuat tanpa akun) **tidak** otomatis masuk ke akun: dialog Akun menawarkannya, dan
+  digabung (union) hanya jika pengguna setuju, satu kali saja.
+- Hapus data Maktabah: tombol di dialog Akun menghapus baris milik sendiri di ketiga tabel lewat RLS.
+- Dialog masuk (`guestView()`): halaman `''` masuk, `'up'` daftar, `'lupa'`. Pesan galat hanya dari `authMsg()` menurut
+  kode Supabase; teks asli server tidak boleh tampil. Dialog mendukung konfirmasi email aktif maupun mati
+  (26 Des 2026: mati). Akun baru minimal 8 karakter, sama dengan portal.
+- Lupa kata sandi membuka `https://mahas.web.id/forgot-password`, bukan `resetPasswordForEmail()` dari aplikasi: tautan
+  reset hanya berlaku di browser yang memintanya. Site URL Supabase milik portal, jangan diubah.
+- `docs/privacy-policy.html` harus tetap menyebut bahwa admin dan pengajar MAHAS bisa melihat data yang tersinkron. Bagian
+  Indonesia dan Inggris diubah bersamaan, beserta tanggal berlakunya.
+- Hapus akun (keputusan pemilik, 26 Des 2026): lewat permintaan email ke admin dari dialog Akun, karena
+  menghapus `auth.users` ikut menghapus profil, pendaftaran, nilai, dan E-Syahadah MAHAS. Fungsi
+  `delete_my_account()` masih ada di database tetapi **tidak boleh dipanggil aplikasi**. Admin perlu
+  menghapus berkas bukti transfer di Storage secara manual (tidak ikut cascade).
+  Penjelasan untuk pengguna: `docs/hapus-akun.html`.
 - Supabase JS dibundel lokal di `www/vendor/` dan diakses sebagai global `supabase`.
 
 ## Konvensi kode
@@ -121,10 +164,12 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
 - Capacitor 9.2 (`@capacitor/core`, `cli`, `android`, `app`). Butuh Node.js ≥ 24.
 - `android/variables.gradle` bawaan Capacitor 9: `minSdkVersion 26`, `compileSdkVersion 37`,
   `targetSdkVersion 37`. Target yang diminta pemilik: **targetSdk 36** (keputusan di Fase 2).
+- Cadangan otomatis Google dimatikan untuk semua data aplikasi (`res/xml/backup_rules.xml`, `data_extraction_rules.xml`)
+  agar sesi masuk dan progres tidak tersalin ke cloud. Pemindahan langsung ke HP baru (Android 12+) tetap boleh.
 - Edge-to-edge: `viewport-fit=cover` + `env(safe-area-inset-*)` di `css/native.css`. Plugin inti
   `SystemBars` (bawaan Capacitor 9) meneruskan inset ke WebView ≥ 140, dan memberi padding native
   untuk WebView lama.
-- Tombol Back (`js/native.js`): tutup dialog → tutup laci → ke Beranda → keluar aplikasi.
+- Tombol Back (`js/native.js`): tutup dialog → tutup laci → tutup menu ⋯ → ke Beranda → keluar aplikasi.
 - `android/gradlew` kehilangan bit eksekusi di folder proyek; CI harus `chmod +x android/gradlew`.
 - Build Gradle tidak bisa dijalankan di container ini (host Android SDK diblokir); validasi
   build dilakukan di GitHub Actions.
@@ -162,9 +207,9 @@ cd android && ./gradlew bundleRelease   # app-release.aab bertanda tangan (butuh
    ganti PNG di `assets/` lalu jalankan `npm run assets` untuk membuat ulang `mipmap-*` dan splash.
 4. Login, sinkron Supabase, hapus akun: **selesai**. Jalankan `supabase/schema.sql` sekali di SQL Editor.
    `www/js/sync.js` menangkap `localStorage.setItem` untuk `mat_done_v2`/`mat_pick_*` (tanpa mengubah
-   kode aplikasi); hook di `index.html`: tombol `#accBtn`, `MaktabahSync.quizDone()` di `quizRender()`,
+   kode aplikasi); hook di `index.html`: tombol `#accBtn`, `MaktabahSync.quizDone()` di `quizHasil()`,
    event `maktabah:sync` (muat ulang `done` lalu `render()`), dan 3 tag script. Sebelum login hanya
-   hasil kuis yang diantrekan (maks. 50); progres digabung saat login pertama.
+   hasil kuis yang diantrekan (maks. 500 per pemilik). Isolasi antar akun: lihat Rencana revisi, fase 1.
    `npm run config` membuat `www/config.js` dari env/`.env`/`config.example.js`.
 5. Signing release dan GitHub Actions (.apk + .aab): **selesai** (belum dijalankan di GitHub).
    `android/app/build.gradle`: versionCode 1, versionName "1.0.0", `signingConfigs.release` dari
@@ -184,6 +229,18 @@ Satu fase per giliran; tunggu konfirmasi pemilik sebelum fase berikutnya.
 2. Service Worker offline-first dan perbaikan UI kecil: **selesai**. Pengguna web
    menerima versi baru hanya jika `VERSION` di `sw.js` berubah; `scripts/site.mjs` mengisinya otomatis. Berkas baru di `www/` harus
    ditambahkan ke `FILES`. Satu berkas `FILES` yang 404 membatalkan pembaruan (versi lama tetap dipakai).
-   Versi baru tampil pada pembukaan kedua. Di layar <= 640px `.tools` memakai `display:contents`.
+   Versi baru tampil setelah tombol Muat ulang di Beranda atau pada pembukaan berikutnya. Di layar <= 640px `.tools` memakai `display:contents`.
 3. Deploy web dan dokumentasi: **selesai**. Repo publik (keputusan pemilik), karena GitHub Pages di paket Free
    butuh repo publik. Situs: https://haditsstdi-collab.github.io/maktabah-ahkamut-tajwid/. Panduan: `README.md` bagian 7-9.
+
+## Rencana revisi (audit 26 Des 2026)
+
+Satu fase per persetujuan pemilik, dikerjakan lokal **tanpa push/deploy/rilis** sampai pemilik meminta.
+
+1. Keamanan akun dan isolasi progres (`www/js/sync.js`, dialog Akun, halaman hapus akun): **selesai**.
+2. Kuis dan pencarian Arab (`www/index.html`): **selesai**.
+3. Kenyamanan membaca (`www/index.html`, `css/native.css`, `js/native.js`): **selesai**.
+4. Bantuan akun dan kebijakan privasi (`www/js/sync.js`, `docs/*.html`): **selesai**. Usulan perubahan Supabase hanya ditulis,
+   tidak dijalankan, dan tidak disimpan di repo ini.
+5. Luring, aksesibilitas, dan persiapan rilis (`js/pwa.js`, `sw.js`, `index.html`, `css/native.css`, `android/`): **selesai**.
+   Uji HP fisik belum dilakukan; daftarnya di `docs/uji-perangkat.md`.

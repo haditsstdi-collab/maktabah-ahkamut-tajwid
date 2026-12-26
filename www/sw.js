@@ -74,6 +74,20 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+// js/pwa.js bertanya apakah semua berkas benar-benar tersimpan. Yang hilang dari cache diunduh lagi.
+self.addEventListener('message', (e) => {
+  if (e.data !== 'cek' || !e.ports[0]) return;
+  e.waitUntil((async () => {
+    let ok = true;
+    try {
+      const cache = await caches.open(CACHE);
+      const have = new Set((await cache.keys()).map((r) => r.url));
+      await Promise.all(FILES.filter((f) => !have.has(url(f))).map((f) => cache.add(fresh(f)).catch(() => { ok = false; })));
+    } catch (err) { ok = false; }
+    e.ports[0].postMessage(ok);
+  })());
+});
+
 self.addEventListener('fetch', (e) => {
   const { request } = e;
   // Supabase dan situs lain langsung ke jaringan, tidak pernah disimpan.

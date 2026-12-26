@@ -13,7 +13,7 @@
 
   // Tombol Back fisik Android:
   // 1) tutup dialog (Kuis, Pustaka, Pilih Bait, Lembar Belajar)
-  // 2) tutup laci bab
+  // 2) tutup laci bab, lalu menu ⋯ di header HP
   // 3) dari halaman bait, kembali ke Beranda
   // 4) di Beranda, keluar dari aplikasi
   function onBack() {
@@ -21,6 +21,7 @@
     if (dlg && dlg.open) { dlg.close(); return; }
     var body = document.body;
     if (body.classList.contains('drawer')) { body.classList.remove('drawer'); return; }
+    if (body.classList.contains('menu')) { document.getElementById('moreBtn').click(); return; }
     var h = location.hash.slice(1);
     if (h && h !== 'beranda') { location.hash = 'beranda'; return; }
     if (P.App) P.App.exitApp();

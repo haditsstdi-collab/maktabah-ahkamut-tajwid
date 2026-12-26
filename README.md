@@ -13,7 +13,7 @@ bersifat opsional: tanpa akun dan tanpa internet, aplikasi tetap berjalan penuh.
 | `android/` | Proyek Android native |
 | `assets/` | Sumber ikon dan splash (PNG + SVG di `assets/source/`) |
 | `supabase/schema.sql` | Tabel, RLS, dan fungsi hapus akun |
-| `docs/` | `privacy-policy.html`, `hapus-akun.html`, `signing.md` |
+| `docs/` | `privacy-policy.html`, `hapus-akun.html`, `signing.md`, `uji-perangkat.md` |
 | `.github/workflows/build-android.yml` | Build `app-debug.apk` dan `app-release.aab` otomatis |
 | `.github/workflows/deploy-web.yml` | Terbitkan versi web ke GitHub Pages otomatis |
 | `PLAY_STORE_CHECKLIST.md` | Teks listing, Data safety, aset, alur rilis |
@@ -67,6 +67,10 @@ Matikan Wi-Fi untuk memastikan semuanya tetap tampil offline, termasuk teks Arab
    app-debug**, unduh zip-nya, ekstrak, lalu pasang APK di HP (izinkan "instal dari sumber tidak
    dikenal").
 
+> **Memperbarui APK uji:** setiap run menandatangani APK debug dengan kunci berbeda, jadi HP bisa menolak memasangnya di atas
+> yang lama. Masuk dan sinkronkan akun dulu sebelum menghapus APK lama, karena progres tanpa akun ikut terhapus.
+> Versi Google Play tidak terkena masalah ini. Daftar uji di HP: `docs/uji-perangkat.md`.
+
 ## 5. Build rilis bertanda tangan (.aab) untuk Play Store
 
 Ikuti `docs/signing.md`:
@@ -99,10 +103,12 @@ Mengaktifkan, cukup sekali:
 3. Buka **Actions → Deploy Web → Run workflow**. Alamat situs muncul di hasil run.
 
 Setelah itu setiap push ke `main` menerbitkan ulang situs. HP yang sudah memasang aplikasi mengunduh versi
-baru di latar belakang saat dibuka dengan internet, dan biasanya menampilkannya pada pembukaan berikutnya.
+baru di latar belakang saat dibuka dengan internet. Beranda lalu menampilkan tombol **Muat ulang**; tanpa tombol itu pun
+versi baru tampil pada pembukaan berikutnya. Beranda juga menunjukkan apakah aplikasi sudah siap dibaca tanpa internet.
 
-Jika akun Supabase dipakai, isi **Site URL** di Supabase (**Authentication → URL Configuration**) dengan alamat
-di atas, supaya tautan konfirmasi email membuka aplikasi.
+Proyek Supabase-nya dipakai bersama portal MAHAS. Jangan mengganti **Site URL** di Supabase (**Authentication →
+URL Configuration**) dengan alamat di atas: tautan konfirmasi dan atur ulang kata sandi portal bergantung padanya.
+Dari aplikasi, "Lupa kata sandi?" membuka `https://mahas.web.id/forgot-password`.
 
 ## 8. Memasang di iPhone (Safari)
 

@@ -18,51 +18,80 @@ section{background:var(--paper);border:1px solid var(--line);border-radius:16px;
 h2{margin:0 0 8px;font-size:20px;color:var(--green)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}
+h3{margin:16px 0 4px;font-size:16px}
 ul{padding-left:22px}
+a{color:var(--green)}
 .muted{color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
-<header><div><b>Maktabah Ahkamut Tajwid</b><h1>Kebijakan Privasi</h1><p class="muted" style="color:#a9cbbb;margin:8px 0 0">Berlaku sejak 24 Desember 2026</p></div></header>
+<header><div><b>Maktabah Ahkamut Tajwid</b><h1>Kebijakan Privasi</h1><p class="muted" style="color:#a9cbbb;margin:8px 0 0">Berlaku sejak 26 Desember 2026 · <a href="#english" style="color:inherit">English</a></p></div></header>
 <main>
 <section>
 <h2>Ringkasan</h2>
-<p>Maktabah Ahkamut Tajwid ("aplikasi") dikembangkan oleh <b>Markaz Tahfizhul Qur'an wal Qira'at Ihyaul Qur'an Kudus</b>. Semua materi matan dan syarah tersimpan di dalam aplikasi dan bisa dibaca tanpa internet maupun akun. Akun bersifat <b>opsional</b> dan hanya dipakai untuk menyinkronkan progres belajar antarperangkat. Aplikasi tidak memuat iklan, tidak memakai alat analitik atau pelacakan, dan tidak menjual atau membagikan data Anda kepada pihak mana pun untuk tujuan pemasaran.</p>
+<p>Maktabah Ahkamut Tajwid ("aplikasi") dikembangkan oleh <b>Markaz Tahfizhul Qur'an wal Qira'at Ihyaul Qur'an Kudus</b>. Semua materi matan dan syarah ada di dalam aplikasi dan bisa dibaca tanpa internet maupun akun.</p>
+<ul>
+<li>Akun bersifat <b>opsional</b>. Gunanya menyinkronkan progres belajar antarperangkat.</li>
+<li>Akunnya sama dengan akun portal belajar MAHAS (Ma'had Hadits). <b>Data yang tersinkron bisa dilihat admin dan pengajar MAHAS.</b></li>
+<li>Aplikasi tidak memuat iklan dan tidak memakai alat analitik atau pelacakan. Data Anda tidak dijual dan tidak dibagikan untuk pemasaran.</li>
+</ul>
 </section>
 
 <section>
-<h2>Data yang disimpan di perangkat Anda</h2>
-<p>Tanpa akun, aplikasi hanya menyimpan data berikut di penyimpanan lokal HP Anda: bait yang ditandai “sudah paham”, daftar bait pilihan, bait terakhir yang dibuka, ukuran huruf Arab, dan pengaturan tampilan. Data ini tidak dikirim ke mana pun dan hilang jika aplikasi dihapus atau datanya dibersihkan.</p>
+<h2>Data di perangkat Anda</h2>
+<p>Aplikasi menyimpan data berikut di penyimpanan lokal perangkat:</p>
+<ul>
+<li>bait yang ditandai “sudah paham”, bait pilihan, serta bait dan bagian yang terakhir dibaca;</li>
+<li>pengaturan tampilan, seperti ukuran huruf dan tema;</li>
+<li>hasil kuis yang belum terkirim, paling banyak 500 hasil terakhir;</li>
+<li>jika Anda masuk ke akun: email, tanda masuk (sesi), dan perubahan yang menunggu dikirim.</li>
+</ul>
+<p>Data yang dibuat tanpa akun tidak dikirim ke mana pun. Jika Anda kemudian masuk, aplikasi bertanya dulu. Progres, bait pilihan, dan hasil kuis itu baru dipindahkan ke akun setelah Anda setuju.</p>
+<p>Data di perangkat hilang jika aplikasi dihapus atau datanya dibersihkan. Di Android, data ini tidak ikut cadangan otomatis Google, tetapi bisa ikut tersalin saat Anda memindahkan data langsung ke HP baru. Pada versi web, browser juga menyimpan salinan berkas aplikasi agar bisa dibuka tanpa internet.</p>
 </section>
 
 <section>
-<h2>Data yang dikumpulkan jika Anda membuat akun</h2>
+<h2>Data di server jika Anda memakai akun</h2>
 <table>
 <thead><tr><th>Data</th><th>Kegunaan</th></tr></thead>
 <tbody>
-<tr><td>Alamat email dan kata sandi (disimpan dalam bentuk hash terenkripsi)</td><td>Masuk ke akun</td></tr>
-<tr><td>Progres belajar: matan dan nomor bait yang ditandai “sudah paham”</td><td>Sinkronisasi antarperangkat</td></tr>
+<tr><td>Alamat email, dan kata sandi dalam bentuk teracak (hash) yang tidak bisa dibaca pengelola</td><td>Masuk ke akun</td></tr>
+<tr><td>Matan dan nomor bait yang ditandai “sudah paham”, serta waktunya</td><td>Sinkronisasi antarperangkat dan pemantauan belajar di MAHAS</td></tr>
 <tr><td>Daftar bait pilihan per matan</td><td>Sinkronisasi antarperangkat</td></tr>
-<tr><td>Skor kuis: matan, jumlah jawaban benar, jumlah soal, waktu</td><td>Riwayat belajar Anda</td></tr>
+<tr><td>Hasil kuis: matan, jumlah jawaban benar, jumlah soal, dan waktu. Kuis di bawah 3 soal dan ulangan soal yang salah tidak dikirim</td><td>Riwayat belajar dan pemantauan belajar di MAHAS</td></tr>
 </tbody>
 </table>
-<p>Data dikirim melalui koneksi terenkripsi (HTTPS) dan disimpan di layanan <b>Supabase</b> (supabase.com) sebagai penyedia basis data dan autentikasi. Setiap akun hanya dapat membaca dan mengubah datanya sendiri. Seperti layanan daring pada umumnya, server Supabase dapat mencatat data teknis seperti alamat IP dan waktu akses untuk keamanan dan pencegahan penyalahgunaan, sesuai kebijakan privasi Supabase.</p>
-<p>Versi web aplikasi ini dihosting di <b>GitHub Pages</b>. Saat situs dibuka, GitHub dapat mencatat alamat IP pengunjung untuk keamanan, sesuai kebijakan privasi GitHub.</p>
-<p>Data dipakai hanya untuk menjalankan fitur akun dan sinkronisasi, tidak untuk iklan, profil pemasaran, atau dibagikan kepada pihak ketiga.</p>
+<p>Aplikasi ini tidak meminta nama, nomor telepon, lokasi, kontak, atau foto. Data yang Anda isi di portal MAHAS diatur oleh <a href="https://mahas.web.id/kebijakan-privasi">kebijakan privasi portal MAHAS</a>.</p>
 </section>
 
 <section>
-<h2>Tautan ke situs lain</h2>
-<p>Bagian Nukilan dan Pustaka berisi tautan ke Maktabah Syamilah dan situs rujukan lain. Tautan itu dibuka di browser HP Anda dan tunduk pada kebijakan privasi situs tersebut. Aplikasi tidak mengirim data Anda ke situs-situs itu.</p>
+<h2>Siapa yang bisa melihat</h2>
+<ul>
+<li><b>Anda</b> bisa melihat dan mengubah data Anda sendiri.</li>
+<li><b>Admin dan pengajar MAHAS</b> bisa melihat progres bait, bait pilihan, dan hasil kuis yang tersinkron. Mereka tidak bisa mengubahnya lewat aplikasi atau portal.</li>
+<li><b>Pengguna lain dan pengunjung</b> tidak bisa melihatnya.</li>
+</ul>
+<p>Pengelola basis data memiliki akses teknis yang dipakai untuk pemeliharaan dan untuk memproses permintaan penghapusan.</p>
+</section>
+
+<section>
+<h2>Layanan yang memproses data</h2>
+<ul>
+<li><b>Supabase</b> menyimpan akun dan data yang tersinkron. Pengirimannya memakai koneksi terenkripsi (HTTPS). Supabase dapat mencatat data teknis seperti alamat IP dan waktu akses untuk keamanan.</li>
+<li><b>GitHub Pages</b> menayangkan versi web aplikasi dan halaman ini. GitHub dapat mencatat alamat IP pengunjung untuk keamanan.</li>
+</ul>
+<p>Kata sandi diatur ulang lewat portal MAHAS. Tautan rujukan, misalnya ke Maktabah Syamilah, dibuka di browser dan mengikuti kebijakan situs tersebut. Aplikasi tidak mengirim progres atau akun Anda ke situs-situs itu.</p>
 </section>
 
 <section>
 <h2>Menyimpan dan menghapus data</h2>
 <ul>
-<li>Data akun disimpan selama akun Anda aktif.</li>
-<li>Anda dapat menghapus akun kapan saja dari aplikasi: <b>Akun → Hapus akun…</b>. Akun dan semua data di server langsung terhapus permanen.</li>
-<li>Jika aplikasi sudah tidak terpasang, ikuti panduan di halaman <a href="hapus-akun.html">Hapus akun</a> atau kirim email ke <b>maqiqihya@gmail.com</b>. Permintaan diproses paling lambat 30 hari.</li>
-<li>Keluar dari akun tidak menghapus data di server; progres di HP tetap tersimpan secara lokal.</li>
+<li>Data di server disimpan sampai Anda menghapusnya atau akun Anda dihapus.</li>
+<li><b>Hapus data Maktabah saja:</b> buka <b>Akun → Hapus data Maktabah…</b>. Progres, bait pilihan, dan hasil kuis langsung terhapus dari basis data dan dari perangkat itu. Akun dan data MAHAS Anda tidak berubah.</li>
+<li><b>Hapus akun:</b> buka <b>Akun → Minta hapus akun…</b> atau kirim email ke <b>maqiqihya@gmail.com</b>. Karena akunnya dipakai bersama, profil, pendaftaran, nilai, dan E-Syahadah Anda di MAHAS ikut terhapus. Permintaan diproses admin paling lambat 30 hari. Rinciannya ada di halaman <a href="hapus-akun.html">Hapus akun</a>.</li>
+<li><b>Hapus data di perangkat:</b> bersihkan data aplikasi atau data situs, atau hapus aplikasinya. Data di server tidak ikut terhapus.</li>
+<li>Saat Anda keluar dari akun, salinan data akun di perangkat dihapus setelah semuanya terkirim. Jika masih ada perubahan yang belum terkirim, Anda bisa memilih menyimpannya untuk akun itu.</li>
+<li>Salinan cadangan basis data yang dibuat sebelum penghapusan bisa masih memuat data tersebut.</li>
 </ul>
 </section>
 
@@ -73,12 +102,24 @@ ul{padding-left:22px}
 
 <section>
 <h2>Perubahan dan kontak</h2>
-<p>Kebijakan ini dapat diperbarui; tanggal berlaku di atas akan diubah bila ada perubahan. Pertanyaan tentang privasi: <b>maqiqihya@gmail.com</b>.</p>
+<p>Jika kebijakan ini berubah, tanggal berlaku di atas ikut diperbarui. Pertanyaan tentang privasi bisa dikirim ke <b>maqiqihya@gmail.com</b>. Untuk urusan akun, Anda juga bisa menghubungi admin MAHAS lewat WhatsApp 0838-9325-4797, setiap hari pukul 08.00–21.00 WIB.</p>
 </section>
 
-<section lang="en">
-<h2>English summary</h2>
-<p>Maktabah Ahkamut Tajwid works fully offline without an account; all study texts are bundled in the app. Without an account, progress and settings stay only on your device. An account is optional: if you create one, we store your email address, a hashed password, the verses you marked as understood, your picked verses and your quiz scores in Supabase, over HTTPS, solely to sync your progress across devices. Supabase may log technical data such as IP addresses for security. The web version is hosted on GitHub Pages, and GitHub may log visitor IP addresses for security. There are no ads, analytics or tracking, and no data is sold or shared for marketing. You can delete your account and all server data at any time in the app (Akun → Hapus akun…) or by emailing maqiqihya@gmail.com; requests are handled within 30 days. Contact: maqiqihya@gmail.com.</p>
+<section lang="en" id="english">
+<h2>Privacy Policy in English</h2>
+<p>Maktabah Ahkamut Tajwid is developed by <b>Markaz Tahfizhul Qur'an wal Qira'at Ihyaul Qur'an Kudus</b>. Effective 26 December 2026. All study texts are bundled in the app and can be read without internet access or an account. There are no ads, analytics or tracking, and your data is not sold or shared for marketing.</p>
+<h3>Data on your device</h3>
+<p>The app stores the verses you marked as understood, your picked verses, your last reading position, display settings and quiz results that have not been sent (up to the latest 500). If you sign in, it also stores your email, your session and changes waiting to be sent. Data created without an account is not sent anywhere. After you sign in, the app asks first and moves that data to your account only if you agree. Uninstalling the app or clearing its data removes everything on the device. On Android, this data is excluded from Google's automatic cloud backup, but may be copied when you transfer data directly to a new phone. In the web version, the browser also keeps a copy of the app files for offline use.</p>
+<h3>Data on the server, if you use an account</h3>
+<p>An account is optional and is the same account as the MAHAS (Ma'had Hadits) learning portal. We store your email address, a hashed password that administrators cannot read, the verses you marked as understood and when, your picked verses, and quiz results (text, correct answers, number of questions, time). Quizzes with fewer than 3 questions and repeats of wrong answers are not sent. The data is used to sync your devices and to follow your study progress at MAHAS. The app does not ask for your name, phone number, location, contacts or photos. Data you enter in the MAHAS portal is covered by the <a href="https://mahas.web.id/kebijakan-privasi">MAHAS portal privacy policy</a>.</p>
+<h3>Who can see it</h3>
+<p>You can see and change your own data. <b>MAHAS administrators and teachers can see your synced progress, picked verses and quiz results</b>, but cannot change them through the app or the portal. Other users and visitors cannot see them. Database administrators have technical access for maintenance and deletion requests.</p>
+<h3>Service providers</h3>
+<p>Supabase stores accounts and synced data, sent over HTTPS, and may log technical data such as IP addresses for security. GitHub Pages hosts the web version and this page and may log visitor IP addresses for security. Passwords are reset through the MAHAS portal. Reference links open in your browser and follow the policies of those sites.</p>
+<h3>Retention and deletion</h3>
+<p>Server data is kept until you delete it or your account is deleted. <b>Akun → Hapus data Maktabah…</b> deletes your progress, picked verses and quiz results right away, while your account and MAHAS data stay. To delete the account, use <b>Akun → Minta hapus akun…</b> or email maqiqihya@gmail.com. Because the account is shared, your MAHAS profile, enrolments, grades and certificates are deleted too. An administrator handles the request within 30 days. Database backups made before a deletion may still contain the data. See <a href="hapus-akun.html">account deletion</a>.</p>
+<h3>Children and contact</h3>
+<p>The app suits all ages and works fully without an account. We do not knowingly collect personal data from children under 13. Parents or guardians can ask us to delete an account. Contact: maqiqihya@gmail.com, or the MAHAS administrator on WhatsApp +62 838-9325-4797, daily 08:00–21:00 (UTC+7).</p>
 </section>
 </main>
 </body>
