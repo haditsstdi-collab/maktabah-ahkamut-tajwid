@@ -98,21 +98,21 @@ Ikon dan splash di dalam APK saat ini masih placeholder. Ganti PNG di `assets/` 
 | Apakah semua data dienkripsi saat dikirim? | **Ya** (HTTPS ke Supabase) |
 | Apakah pengguna bisa meminta data dihapus? | **Ya** (data Maktabah langsung di aplikasi; akun lewat permintaan di aplikasi atau URL hapus akun) |
 
-Jenis data yang **dikumpulkan** (tidak ada yang **dibagikan** ke pihak ketiga; Supabase adalah
-penyedia layanan yang memproses data atas nama Anda, jadi tidak dihitung sebagai "dibagikan"):
+Jenis data yang **dikumpulkan** dan **dibagikan** (*Shared*). MAHAS adalah lembaga yang terpisah dari
+pengembang aplikasi, dan akun serta data yang tersinkron dipakai juga oleh portalnya, jadi MAHAS dihitung
+pihak ketiga. Supabase tidak dihitung, karena hanya memproses data sebagai penyedia layanan:
 
-| Kategori → jenis | Dikumpulkan | Opsional? | Tujuan |
-|---|---|---|---|
-| Personal info → **Email address** | Ya | Opsional (akun tidak wajib) | Account management, App functionality |
-| Personal info → **User IDs** (id akun Supabase) | Ya | Opsional | Account management, App functionality |
-| App activity → **Other actions** (bait ditandai paham, bait pilihan, skor kuis) | Ya | Opsional | App functionality |
+| Kategori → jenis | Dikumpulkan | Dibagikan | Opsional? | Tujuan |
+|---|---|---|---|---|
+| Personal info → **Email address** | Ya | Ya (akun yang sama dipakai portal MAHAS) | Opsional (akun tidak wajib) | Account management, App functionality |
+| Personal info → **User IDs** (id akun Supabase) | Ya | Ya | Opsional | Account management, App functionality |
+| App activity → **Other actions** (bait ditandai paham, bait pilihan, skor kuis) | Ya | Ya (dilihat admin dan pengajar MAHAS) | Opsional | App functionality |
 
 Tidak dikumpulkan: lokasi, kontak, foto, file, identitas perangkat, info keuangan, kesehatan,
 pesan, riwayat browsing, data analitik, crash log.
 
-**Putuskan dulu sebelum mengisi:** admin dan pengajar MAHAS bisa membaca data yang tersinkron. Jika MAHAS
-adalah lembaga yang terpisah dari pengembang aplikasi, jawab *Shared* = Ya untuk data belajar.
-Jika satu lembaga, jawaban "tidak dibagikan" di atas tetap berlaku.
+Google mengecualikan data yang dikirim setelah pemberitahuan jelas dan persetujuan di dalam aplikasi. Jangan
+memakai pengecualian itu: dialog Akun hanya memberi keterangan, belum meminta persetujuan khusus untuk MAHAS.
 
 Data disimpan sementara? **Tidak**, disimpan sampai pengguna menghapusnya atau akunnya dihapus.
 

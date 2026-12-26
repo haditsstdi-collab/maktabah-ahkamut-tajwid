@@ -34,7 +34,7 @@ npm install
 
 1. Buat proyek di supabase.com.
 2. Buka **SQL Editor**, tempel isi `supabase/schema.sql`, lalu **Run**. Langkah ini membuat 3 tabel
-   dengan Row Level Security dan fungsi `delete_my_account()`.
+   dengan Row Level Security. Fungsi `delete_my_account()` ikut dibuat, tetapi tidak bisa dipanggil pengguna.
 3. Buka **Project Settings → API**, salin **Project URL** dan **anon / publishable key**.
    **Jangan** pakai `service_role` key.
 4. Salin `.env.example` menjadi `.env`, isi kedua nilai, lalu jalankan:
