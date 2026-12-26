@@ -54,9 +54,9 @@ create policy "own rows" on public.maktabah_quiz_results for all to authenticate
 revoke all on public.maktabah_progress, public.maktabah_picks, public.maktabah_quiz_results from anon;
 grant select, insert, update, delete on public.maktabah_progress, public.maktabah_picks, public.maktabah_quiz_results to authenticated;
 
--- 4) Hapus akun (wajib Google Play). Menghapus akun auth milik pemanggil saja;
---    semua data di tiga tabel di atas ikut terhapus lewat ON DELETE CASCADE.
---    Tidak butuh service_role key di aplikasi.
+-- 4) Hapus akun: TIDAK boleh dipanggil aplikasi. Akunnya dipakai bersama portal MAHAS, jadi
+--    menghapusnya ikut menghapus pendaftaran, nilai, dan E-Syahadah. Permintaan hapus akun diproses
+--    admin. Izin untuk authenticated dicabut di produksi 26 Des 2026; jangan diberikan lagi.
 create or replace function public.delete_my_account()
 returns void
 language plpgsql
@@ -71,5 +71,4 @@ begin
   delete from auth.users where id = uid;
 end;
 $$;
-revoke all on function public.delete_my_account() from public, anon;
-grant execute on function public.delete_my_account() to authenticated;
+revoke all on function public.delete_my_account() from public, anon, authenticated;

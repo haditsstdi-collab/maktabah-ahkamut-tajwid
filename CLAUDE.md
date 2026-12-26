@@ -141,9 +141,11 @@ Semua tabel: `user_id uuid references auth.users on delete cascade`, RLS aktif d
   Indonesia dan Inggris diubah bersamaan, beserta tanggal berlakunya.
 - Hapus akun (keputusan pemilik, 26 Des 2026): lewat permintaan email ke admin dari dialog Akun, karena
   menghapus `auth.users` ikut menghapus profil, pendaftaran, nilai, dan E-Syahadah MAHAS. Fungsi
-  `delete_my_account()` masih ada di database tetapi **tidak boleh dipanggil aplikasi**. Admin perlu
+  `delete_my_account()` masih ada di database, tetapi izinnya untuk `authenticated` sudah dicabut dan **tidak boleh diberikan lagi**. Admin perlu
   menghapus berkas bukti transfer di Storage secara manual (tidak ikut cascade).
   Penjelasan untuk pengguna: `docs/hapus-akun.html`.
+- MAHAS dan Markaz (pengembang aplikasi) adalah lembaga berbeda (pemilik, 26 Des 2026). Karena itu kebijakan privasi menyebut
+  MAHAS sebagai lembaga terpisah, dan formulir Data safety Google Play diisi *Shared* = Ya.
 - Supabase JS dibundel lokal di `www/vendor/` dan diakses sebagai global `supabase`.
 
 ## Konvensi kode
