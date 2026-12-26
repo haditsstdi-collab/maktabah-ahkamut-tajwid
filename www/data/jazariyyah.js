@@ -833,7 +833,7 @@ B({n:67,judul:'Idgham bighunnah dan pengecualiannya',
  syarah:'**Idgham dengan ghunnah** pada empat huruf **يُومِنُ** (ي و م ن): ﴿مَنْ يَقُولُ﴾، ﴿مِنْ وَالٍ﴾، ﴿مِنْ مَاءٍ﴾، ﴿مِنْ نُورٍ﴾.\n\n**Pengecualian**: bila nun sukun dan huruf idgham berada **dalam satu kata**, wajib **izhar**: ﴿الدُّنْيَا﴾، ﴿صِنْوَانٌ﴾، ﴿قِنْوَانٌ﴾، ﴿بُنْيَانٌ﴾. Sebabnya agar tidak tercampur dengan kata mudha\'af.\n\n**عَنْوَنُوا** bukan lafazh Al-Qur\'an, melainkan contoh yang dibentuk penazham (dari عَنْوَنَ الْكِتَابَ: memberi judul) untuk menggambarkan nun sukun sebelum wau dalam satu kata.',
  nukilan:[{ar:'«إِلَّا بِكِلْمَةٍ كَدُنْيَا» ... فَلَا يُدْغَمَانِ، بَلْ يُظْهَرَانِ لِئَلَّا يَلْتَبِسَ بِالْمُضَاعَفِ',id:'"Kecuali dalam satu kata, seperti دُنْيَا": keduanya tidak di-idgham-kan, melainkan di-izhar-kan agar tidak tercampur dengan kata mudha\'af.',...DQ(159)}],
  tahqiq:'**Pengecualian khusus Hafsh**: nun pada ﴿يس ۝ وَالْقُرْآنِ﴾ dan ﴿ن ۝ وَالْقَلَمِ﴾ dibaca **izhar** (menurut riwayat), meski dari dua kata. Juga ﴿مَنْ ۜ رَاقٍ﴾ dengan saktah.',
- contoh:[{ayat:'مَنْ يَقُولُ',hl:'مَنْ يَقُولُ',surah:'QS. Al-Baqarah: 8',ket:'Idgham bighunnah.'},{ayat:'الْحَيَاةُ الدُّنْيَا',hl:'الدُّنْيَا',surah:'QS. Al-Baqarah: 85',ket:'Satu kata: izhar muthlaq.'}],
+ contoh:[{ayat:'مَنْ يَقُولُ',hl:'مَنْ يَقُولُ',surah:'QS. Al-Baqarah: 8',ket:'Idgham bighunnah.'},{ayat:'الْحَيَاةُ الدُّنْيَا',hl:'الدُّنْيَا',surah:'QS. Al-Baqarah: 212',ket:'Satu kata: izhar muthlaq.'}],
  mindmap:MM('Bait 67',['Idgham bighunnah',['يُومِنُ: ي و م ن']],['Kecuali satu kata',['دُنْيَا، صِنْوَان، قِنْوَان، بُنْيَان','Izhar muthlaq']],['عَنْوَنُوا',['Contoh buatan penazham']],['Khusus Hafsh',['يس وَالْقُرْآنِ','ن وَالْقَلَمِ']])
 });
 
@@ -1203,7 +1203,7 @@ B({n:99,judul:'Ta\' mabsuthah lainnya',
  mufradat:[['قُرَّتُ عَيْنٍ','Al-Qashash: 9',''],['جَنَّتٌ فِي وَقَعَتْ','Al-Waqi\'ah: 89','وَجَنَّتُ نَعِيمٍ'],['فِطْرَتْ','Ar-Rum: 30',''],['بَقِيَّتْ','Hud: 86',''],['ابْنَتْ','At-Tahrim: 12','ابْنَتَ عِمْرَانَ'],['كَلِمَتْ','Al-A\'raf: 137','→ bait 100']],
  syarah:'Kata-kata lain yang ditulis dengan ta\' mabsuthah, masing-masing **satu tempat**:\n• ﴿قُرَّتُ عَيْنٍ لِي وَلَكَ﴾ (Al-Qashash: 9).\n• ﴿فَرَوْحٌ وَرَيْحَانٌ وَجَنَّتُ نَعِيمٍ﴾ (Al-Waqi\'ah: 89).\n• ﴿فِطْرَتَ اللَّهِ الَّتِي فَطَرَ النَّاسَ عَلَيْهَا﴾ (Ar-Rum: 30).\n• ﴿بَقِيَّتُ اللَّهِ خَيْرٌ لَكُمْ﴾ (Hud: 86).\n• ﴿وَمَرْيَمَ ابْنَتَ عِمْرَانَ﴾ (At-Tahrim: 12).\n• **كَلِمَت**: dilanjutkan pada bait 100.',
  nukilan:[{ar:'وَ«فِطْرَتْ» مِنْ قَوْلِهِ: ﴿فِطْرَتَ اللَّهِ﴾ فِي الرُّومِ ... وَ«بَقِيَّتْ» مِنْ قَوْلِهِ: ﴿بَقِيَّتُ اللَّهِ خَيْرٌ لَكُمْ﴾ بِهُودٍ',id:'«فِطْرَت» dari ﴿فِطْرَتَ اللَّهِ﴾ di Ar-Rum, dan «بَقِيَّت» dari ﴿بَقِيَّتُ اللَّهِ خَيْرٌ لَكُمْ﴾ di Hud.',...DQ(220)}],
- tahqiq:'Setiap kata ini hanya ditulis mabsuthah di tempat yang disebut; di tempat lain ditulis marbuthah (misalnya ﴿قُرَّةِ أَعْيُنٍ﴾، ﴿جَنَّةِ نَعِيمٍ﴾).',
+ tahqiq:'Setiap kata ini hanya ditulis mabsuthah di tempat yang disebut; di tempat lain ditulis marbuthah (misalnya ﴿قُرَّةِ أَعْيُنٍ﴾، ﴿جَنَّةَ نَعِيمٍ﴾ di QS. Al-Ma\'arij: 38).',
  contoh:[{ayat:'فِطْرَتَ اللَّهِ الَّتِي فَطَرَ النَّاسَ عَلَيْهَا',hl:'فِطْرَتَ',surah:'QS. Ar-Rum: 30',ket:'Ta\' mabsuthah.'}],
  mindmap:MM('Bait 99','قُرَّت (Al-Qashash)','جَنَّت (Al-Waqi\'ah)','فِطْرَت (Ar-Rum)','بَقِيَّت (Hud)','ابْنَت (At-Tahrim)',['كَلِمَت','→ bait 100'])
 });

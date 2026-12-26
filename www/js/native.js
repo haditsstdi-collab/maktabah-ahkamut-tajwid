@@ -20,7 +20,7 @@
     var dlg = document.getElementById('dlg');
     if (dlg && dlg.open) { dlg.close(); return; }
     var body = document.body;
-    if (body.classList.contains('drawer')) { body.classList.remove('drawer'); return; }
+    if (body.classList.contains('drawer')) { document.getElementById('sideX').click(); return; }
     if (body.classList.contains('menu')) { document.getElementById('moreBtn').click(); return; }
     var h = location.hash.slice(1);
     if (h && h !== 'beranda') { location.hash = 'beranda'; return; }

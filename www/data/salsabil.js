@@ -380,7 +380,7 @@ B({n:34,judul:'Tafkhim ghunnah',
  terjemah:'Tebalkanlah ghunnah bila diikuti huruf-huruf isti\'la\', bukan selainnya.',
  mufradat:[['فَخِّمِ','tebalkanlah',''],['تَلَاهَا','mengikutinya','datang sesudahnya'],['حُرُوفُ الِاسْتِعْلَاءِ','huruf isti\'la\'','خ ص ض غ ط ق ظ']],
  syarah:'Ghunnah kamilah mengikuti **huruf sesudahnya** dalam tebal–tipis:\n- **Tafkhim** bila sesudahnya huruf isti\'la\'. Dalam ikhfa\' hanya ada lima: **ص ض ط ظ ق** (خ dan غ termasuk huruf izhar).\n- **Tarqiq** sebelum huruf istifal.\n\nYang ditebalkan adalah **ghunnahnya**, bukan harakat sebelumnya. Kesalahan umum: ikut menebalkan fathah sebelum nun, seperti ﴿كُنْتُمْ﴾ yang huruf sesudahnya istifal.\n\n**Catatan khilaf**: bila huruf isti\'la\' sesudahnya **berkasrah** (﴿وَإِنْ قِيلَ﴾), menurut al-Murshifi nazhim as-Salsabil menipiskan ghunnah, sedangkan al-Murshifi dan al-Mutawalli menebalkannya secara nisbi, karena huruf isti\'la\' berkasrah tetap tebal.',
- contoh:[{ayat:'مِنْ طِينٍ',hl:'مِنْ طِينٍ',surah:'QS. Al-An\'am: 2',ket:'Ghunnah tebal (ط).'},{ayat:'فَانْقَلَبُوا',hl:'فَانْقَلَبُوا',surah:'QS. Al-A\'raf: 119',ket:'Ghunnah tebal (ق).'},{ayat:'مِنْ كُلِّ',hl:'مِنْ كُلِّ',surah:'QS. Al-Baqarah: 164',ket:'Ghunnah tipis (ك).'}],
+ contoh:[{ayat:'مِنْ طِينٍ',hl:'مِنْ طِينٍ',surah:'QS. Al-An\'am: 2',ket:'Ghunnah tebal (ط).'},{ayat:'فَانْقَلَبُوا',hl:'فَانْقَلَبُوا',surah:'QS. Ali \'Imran: 174',ket:'Ghunnah tebal (ق).'},{ayat:'مِنْ كُلِّ',hl:'مِنْ كُلِّ',surah:'QS. Al-Baqarah: 164',ket:'Ghunnah tipis (ك).'}],
  nukilan:[WF('والغنة الكاملة تتبع ما بعدها في التفخيم والترقيق، فتفخم قبل خمسة أحرف من حروف الاستعلاء وهي الصاد والضاد والطاء والظاء والقاف','Ghunnah kamilah mengikuti huruf sesudahnya dalam tafkhim dan tarqiq: ditebalkan sebelum lima huruf isti\'la\' (ص ض ط ظ ق), ditipiskan sebelum huruf istifal.',22),HQ('فإن الغنة هنا تفخم تفخيماً نسبياً خلافاً لصاحب السلسبيل الشافي حيث قال بترقيقها','Pada huruf isti\'la\' berkasrah seperti «wa in qīla», ghunnah ditebalkan secara nisbi, berbeda dengan pengarang as-Salsabil asy-Syafi yang menipiskannya; inilah yang dipilih al-Mutawalli.',154,'1/182')],
  mindmap:MM('Bait 34',['Tafkhim',['ص ض ط ظ ق']],['Tarqiq','Huruf istifal'],['Yang tebal','Ghunnah, bukan harakat sebelumnya'])
 });
@@ -433,7 +433,7 @@ B({n:39,judul:'Nama: qamariyyah dan syamsiyyah',
  terjemah:'Namailah ia, bila engkau izharkan, qamariyyah; dan namailah, bila engkau idghamkan, syamsiyyah.',
  mufradat:[['قَمَرِيَّةْ','qamariyyah','dinisbatkan ke الْقَمَر'],['شَمْسِيَّةْ','syamsiyyah','dinisbatkan ke الشَّمْس']],
  syarah:'Lam yang diizharkan disebut **lam qamariyyah**; yang diidghamkan disebut **lam syamsiyyah**. Penamaan diambil dari dua contoh yang mewakili kedua hukum: ﴿الْقَمَرُ﴾ dan ﴿الشَّمْسُ﴾.\n\nPerhatikan: yang disebut qamariyyah/syamsiyyah pada asalnya adalah **lam**-nya; huruf-huruf sesudahnya ikut dinamai demikian.',
- contoh:[{ayat:'وَالشَّمْسُ وَالْقَمَرُ بِحُسْبَانٍ',hl:'وَالشَّمْسُ وَالْقَمَرُ',surah:'QS. Ar-Rahman: 5',ket:'Kedua jenis dalam satu ayat.'}],
+ contoh:[{ayat:'الشَّمْسُ وَالْقَمَرُ بِحُسْبَانٍ',hl:'الشَّمْسُ وَالْقَمَرُ',surah:'QS. Ar-Rahman: 5',ket:'Kedua jenis dalam satu ayat.'}],
  mindmap:MM('Bait 39',['Izhar','Qamariyyah'],['Idgham','Syamsiyyah'])
 });
 
@@ -441,7 +441,7 @@ B({n:40,judul:'Lam ashliyyah dan ismiyyah',
  s1:'وَأَظْهِرَنْ أَصْلِيَّةً كَأَلْفِ',s2:'وَمِثْلُهَا اسْمِيَّةً كَخَلْفِ',
  terjemah:'Izharkanlah lam ashliyyah seperti «alf», dan sepertinya lam ismiyyah seperti «khalf».',
  mufradat:[['أَلْفِ','seribu','أَلْفَ سَنَةٍ'],['خَلْفِ','belakang','']],
- syarah:'**Lam ashliyyah**: lam sukun asli di awal kata setelah **hamzah qatha\'**, seperti ﴿أَلْفَ﴾، ﴿أَلْوَانُكُمْ﴾، ﴿أَلْسِنَتُكُمْ﴾. Hukumnya **izhar**.\n\n**Lam ismiyyah**: lam sukun di tengah isim, seperti ﴿خَلْفَهُمْ﴾، ﴿سُلْطَانٌ﴾، ﴿صُلْحًا﴾. Hukumnya juga **izhar**.\n\nPembedaannya penting agar pembaca tidak mengira lam ashliyyah sebagai lam al yang bisa diidghamkan.',
+ syarah:'**Lam ashliyyah**: lam sukun asli di awal kata setelah **hamzah qatha\'**, seperti ﴿أَلْفَ﴾، ﴿وَأَلْوَانِكُمْ﴾ (QS. Ar-Rum: 22)، ﴿أَلْسِنَتُكُمْ﴾. Hukumnya **izhar**.\n\n**Lam ismiyyah**: lam sukun di tengah isim, seperti ﴿خَلْفَهُمْ﴾، ﴿سُلْطَانٌ﴾، ﴿صُلْحًا﴾. Hukumnya juga **izhar**.\n\nPembedaannya penting agar pembaca tidak mengira lam ashliyyah sebagai lam al yang bisa diidghamkan.',
  contoh:[{ayat:'أَلْفَ سَنَةٍ',hl:'أَلْفَ',surah:'QS. Al-\'Ankabut: 14',ket:'Lam ashliyyah: izhar.'},{ayat:'وَمَا خَلْفَهُمْ',hl:'خَلْفَهُمْ',surah:'QS. Al-Baqarah: 255',ket:'Lam ismiyyah: izhar.'}],
  nukilan:[WF('اللام الأصلية: هي لام ساكنة قبلها همزة قطع في أول الكلمة ولا تستقيم الكلمة بدونها، وحكمها الإظهار دائماً','Lam ashliyyah: lam sukun setelah hamzah qatha\' di awal kata yang tanpanya kata tidak utuh; hukumnya selalu izhar.',24)],
  mindmap:MM('Bait 40',['Ashliyyah',['Setelah hamzah qatha\'','أَلْف، أَلْسِنَة'],'Izhar'],['Ismiyyah',['Tengah isim','خَلْف، سُلْطَان'],'Izhar'])
